@@ -47,7 +47,7 @@ Los ajustes de cada persona están en `%APPDATA%\ScreenManagement`. Si la app se
 
 - `probar.cmd` corre todo en paralelo, cerca de un minuto, sobre monitores simulados. A Windows solo se le pregunta, nunca se le aplica nada. El detalle y las fotos de cada caso quedan en `pruebas`, que no se sube.
 - `probar.cmd imagenes /q` vuelve a hacer las imágenes del README con juegos inventados. Míralas si cambiaste el aspecto.
-- GitHub compila y prueba cada cambio con `.github/workflows/pruebas.yml`.
+- GitHub compila y prueba cada cambio con `.github/workflows/pruebas.yml`. Ahí se salta lo que necesita un monitor de verdad (`gestor windows`), así que corre `probar.cmd` en un PC antes de publicar.
 
 ## Publicar una versión
 

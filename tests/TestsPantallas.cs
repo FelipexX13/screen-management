@@ -380,6 +380,8 @@ namespace ScreenManagement
 
         static void RealWindows()
         {
+            // El monitor virtual de GitHub no deja validar cambios: esto solo se prueba en un PC de verdad.
+            if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") { Console.WriteLine("AVISO sin un monitor de verdad: esta parte se salta"); return; }
             Displays.Override = null; string before = RealDesktop(); var e = new WindowsScreens(); var list = Displays.GetAll();
             Info(before);
             Check("cuenta al menos las pantallas encendidas", e.Connected >= list.Count, e.Connected + " conectadas, " + list.Count + " encendidas");

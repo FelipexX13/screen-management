@@ -27,6 +27,7 @@ namespace ScreenManagement
     /// app se abren fuera de la vista. Cada parte es un proceso aparte, para correrlas a la vez:
     ///
     ///   Tests.exe todo     carpeta              todo en paralelo, con resumen
+    ///   Tests.exe app      carpeta              todo menos el gestor de pantallas
     ///   Tests.exe logica   carpeta
     ///   Tests.exe partida  carpeta
     ///   Tests.exe interfaz carpeta [parte]
@@ -58,7 +59,7 @@ namespace ScreenManagement
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true });
             if (a.Length < 2 || (a[0] == "foto" && a.Length < 3))
             {
-                Console.WriteLine("Uso: Tests.exe todo|logica|partida|interfaz|gestor|imagenes carpeta   o   Tests.exe foto|gestor carpeta cual");
+                Console.WriteLine("Uso: Tests.exe todo|app|logica|partida|interfaz|gestor|imagenes carpeta   o   Tests.exe foto|gestor carpeta cual");
                 Console.WriteLine("Escenarios: " + string.Join(", ", Scenarios));
                 Console.WriteLine("Partes de interfaz: " + string.Join(", ", InterfaceParts));
                 Console.WriteLine("Partes del gestor: " + string.Join(", ", ManagerParts));
@@ -66,7 +67,9 @@ namespace ScreenManagement
             }
             dir = Path.GetFullPath(a[1]); Directory.CreateDirectory(dir);
             var parts = ManagerParts.Select(m => new[] { "gestor", m }); var views = InterfaceParts.Select(m => new[] { "interfaz", m });
-            if (a[0] == "todo") return All(new[] { new[] { "partida" } }.Concat(views).Concat(parts).Concat(new[] { new[] { "logica" } }).Concat(Scenarios.Select(s => new[] { "foto", s })));
+            var app = new[] { new[] { "logica" } }.Concat(Scenarios.Select(s => new[] { "foto", s }));
+            if (a[0] == "todo") return All(new[] { new[] { "partida" } }.Concat(views).Concat(parts).Concat(app));
+            if (a[0] == "app") return All(new[] { new[] { "partida" } }.Concat(views).Concat(app));
             if (a.Length < 3 && (a[0] == "gestor" || a[0] == "interfaz")) return All(a[0] == "gestor" ? parts : views);
 
             if (a.Length < 3 && a[0] == "imagenes") return All(ImageParts.Select(m => new[] { "imagenes", m }));
@@ -878,6 +881,7 @@ namespace ScreenManagement
         static void Palettes()
         {
             var games = Library.Scan().Where(g => g.Hero != null).ToList();
+            if (games.Count == 0) { Console.WriteLine("AVISO sin juegos de Steam en este PC: el muestrario se salta"); return; }
             var some = games.Where((g, i) => i % Math.Max(1, games.Count / 40) == 0).Take(40).ToList();
             var arts = new Art[some.Count]; Parallel.For(0, some.Count, i => arts[i] = Art.Load(some[i]));
             var wrap = new WrapPanel { Width = 1240, Background = Brushes.Black };
