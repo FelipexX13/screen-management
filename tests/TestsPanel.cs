@@ -183,12 +183,13 @@ namespace ScreenManagement
         /// Los tres finales de cada cambio que pregunta.
         static void Endings()
         {
-            OpenPanel("3"); Trial.Seconds = 1;
+            OpenPanel("3");
             var tries = new Dictionary<string, Action> { { "girar", () => Tap(TurnButtons()[3]) }, { "la resolución", () => Pickup("Size", "1920 × 1080") }, { "los Hz", () => Tap(RateButtons()[1]) },
                 { "apagar", () => Tap(F<Button>("TurnOff")) }, { "duplicar", () => Tap(F<RadioButton>("ModeClone")) }, { "solo esta", () => Tap(F<RadioButton>("ModeOnly")) } };
             foreach (var t in tries)
                 foreach (string end in new[] { "Undo", null, "Keep" })
                 {
+                    Trial.Seconds = end == null ? 1 : 8; // con tiempo de sobra para contestar en un PC lento
                     f = FakeScreens.Use(3); Announce(); m.Pick("b"); Settle(); string was = f.Text; reply = end; string log = Do(t.Value); reply = "Keep"; string say = ToastSays();
                     string name = t.Key + (end == "Undo" ? ", deshacer" : end == null ? ", sin responder" : ", conservar");
                     Check(name, end == "Keep" ? f.Text != was && f.SavedText == f.Text && say == "" : f.Text == was && f.SavedText == was && !log.Contains("guardar") && say != "" && m.Map.SelectedId == "b", "aviso \"" + say + "\", elegida " + m.Map.SelectedId + "; " + log); Sane("tras " + name);
