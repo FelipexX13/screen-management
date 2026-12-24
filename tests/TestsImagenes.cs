@@ -53,9 +53,9 @@ namespace ScreenManagement
             Library.Override = () => games; Displays.OverrideCanExtend = false; Displays.Override = () => screens;
 
             var w = Open(1200, 760); Check("Jugar queda lista", Until(() => w.Ready, 15000));
-            w.Choose("falso:0"); w.Pick("b"); Until(() => w.Ready, 5000); Pump(900);
+            w.Frost(); w.Choose("falso:0"); w.Pick("b"); Until(() => w.Ready, 5000); Pump(900);
             Check("Jugar sale sin textos cortados", Problems(w).Count == 0, string.Join(" | ", Problems(w)));
-            Keep(Rounded(w.Root), Path.Combine(dir, "jugar.png")); w.Close(); Pump(200);
+            Keep(Rounded(w.Root, paper), Path.Combine(dir, "jugar.png")); w.Close(); Pump(200);
 
             using (var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("icono.ico"))
                 Keep(BitmapDecoder.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames.OrderByDescending(x => x.PixelWidth).First(), Path.Combine(dir, "icono.png"));
@@ -64,9 +64,9 @@ namespace ScreenManagement
         static void ScreensImage(BitmapSource paper, BitmapSource upright)
         {
             Wallpaper.Override = id => Displays.GetAll().Any(d => d.Id == id && d.Bounds.Height > d.Bounds.Width) ? upright : paper;
-            OpenPanel("3"); m.Pick(Displays.GetAll().OrderByDescending(d => d.Name.Length).First().Id); Settle(); Pump(900);
+            OpenPanel("3"); m.Frost(); m.Pick(Displays.GetAll().OrderByDescending(d => d.Name.Length).First().Id); Settle(); Pump(900);
             Check("Pantallas sale sin textos cortados", Problems(m).Count == 0, string.Join(" | ", Problems(m)));
-            Keep(Rounded(m.Root), Path.Combine(dir, "pantallas.png")); m.Close(); Pump(100);
+            Keep(Rounded(m.Root, paper), Path.Combine(dir, "pantallas.png")); m.Close(); Pump(100);
         }
 
         static void Keep(BitmapSource b, string file)
@@ -81,12 +81,15 @@ namespace ScreenManagement
             var b = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); b.Render(v); b.Freeze(); return b;
         }
 
-        /// Esquinas redondeadas, para que quede bien en el GitHub claro y en el oscuro.
-        static BitmapSource Rounded(FrameworkElement e)
+        /// Esquinas redondeadas, para que quede bien en el GitHub claro y en el oscuro. Detrás, un paisaje difuminado
+        /// y oscurecido hace del vidrio que pone Windows, que en una foto de la ventana no sale.
+        static BitmapSource Rounded(FrameworkElement e, BitmapSource behind)
         {
             int w = (int)Math.Ceiling(e.ActualWidth), h = (int)Math.Ceiling(e.ActualHeight);
             var shot = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); shot.Render(e);
-            return Paint(w, h, c => c.DrawRoundedRectangle(new ImageBrush(shot), null, new Rect(0, 0, w, h), 14, 14));
+            var small = new TransformedBitmap(behind, new ScaleTransform(12.0 / behind.PixelWidth, 8.0 / behind.PixelHeight)); var box = new Rect(0, 0, w, h);
+            var blur = new ImageBrush(small) { Stretch = Stretch.UniformToFill }; RenderOptions.SetBitmapScalingMode(blur, BitmapScalingMode.HighQuality);
+            return Paint(w, h, c => { c.DrawRoundedRectangle(blur, null, box, 14, 14); c.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(90, 20, 20, 20)), null, box, 14, 14); c.DrawRoundedRectangle(new ImageBrush(shot), null, box, 14, 14); });
         }
 
         static Color Tone(double h, double s, double l)
@@ -134,8 +137,8 @@ namespace ScreenManagement
                 }
                 if (!title) return;
                 #pragma warning disable 618
-                var text = new FormattedText(s.Name.ToUpper(), new CultureInfo("es"), FlowDirection.LeftToRight, new Typeface(new FontFamily("Bahnschrift, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Condensed), 50, Brushes.White)
-                    { MaxTextWidth = w - 36, TextAlignment = TextAlignment.Center, LineHeight = 50 };
+                var text = new FormattedText(s.Name.ToUpper(), new CultureInfo("es"), FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 42, Brushes.White)
+                    { MaxTextWidth = w - 36, TextAlignment = TextAlignment.Center, LineHeight = 44 };
                 #pragma warning restore 618
                 c.DrawText(text, new Point(18, 34));
             });

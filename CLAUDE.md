@@ -39,6 +39,7 @@ Each person's settings are in `%APPDATA%\ScreenManagement`. If they used the app
 - `.cmd` files: ASCII only, with CRLF line endings.
 - Nobody may be left without a picture. Anything that could cause it goes through `Trial`, and if the app fails, `Program.Rescue` leaves the displays as they were.
 - The app never connects to the internet. The README promises it.
+- The frosted window (`MainWindow.Frost`) only exists on Windows 11 22H2 or later, and never in the tests unless they ask for it. Anywhere else the background is solid: check both.
 - Never put a real screenshot in `docs`: it shows someone's library and copyrighted art.
 - README, guides and forms are in English, with one short Spanish section in the README. Code comments and test messages are in Spanish; follow the file you're in.
 

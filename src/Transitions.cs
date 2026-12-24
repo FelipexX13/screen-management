@@ -44,11 +44,13 @@ namespace ScreenManagement
         {
             this.root = root; before = Texts(root).ToDictionary(t => t, t => t.Text);
             double w = root.ActualWidth, h = root.ActualHeight; var dpi = VisualTreeHelper.GetDpi(root);
+            // Con vidrio, la foto va sin fondo: el tinte puesto dos veces oscurecería la ventana.
+            var back = root.Background as SolidColorBrush; bool glass = back != null && back.Color.A < 255; if (glass) root.Background = null;
             var v = new DrawingVisual();
             using (var c = v.RenderOpen())
                 c.DrawRectangle(new VisualBrush(root) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, w, h), Stretch = Stretch.Fill }, null, new Rect(0, 0, w, h));
             var shot = new RenderTargetBitmap((int)Math.Ceiling(w * dpi.DpiScaleX), (int)Math.Ceiling(h * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-            shot.Render(v); shot.Freeze();
+            shot.Render(v); shot.Freeze(); if (glass) root.SetResourceReference(Panel.BackgroundProperty, "Bg");
             // Si venía otra onda a medias, ya salió en la foto.
             foreach (var i in root.Children.OfType<Image>().Where(i => "onda".Equals(i.Tag)).ToList()) root.Children.Remove(i);
             old = new Image { Source = shot, Tag = "onda", Stretch = Stretch.Fill, IsHitTestVisible = false };

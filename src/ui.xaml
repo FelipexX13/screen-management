@@ -2,7 +2,7 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="{DynamicResource Bg}" UseLayoutRounding="True"
-      TextElement.Foreground="{DynamicResource Text}" TextElement.FontFamily="Bahnschrift, Segoe UI" TextElement.FontSize="14">
+      TextElement.Foreground="{DynamicResource Text}" TextElement.FontFamily="Segoe UI" TextElement.FontSize="14">
   <Grid.Resources>
     <FontFamily x:Key="Glyphs">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
     <Style x:Key="Glyph" TargetType="TextBlock">
@@ -19,7 +19,7 @@
 
     <Style TargetType="ToolTip">
       <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-      <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
         <Border Background="{DynamicResource Hover}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6" Padding="10,6"><ContentPresenter/></Border>
@@ -234,7 +234,7 @@
             <Grid Margin="10,14">
               <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <Image Source="{Binding Icon}" MaxWidth="76" MaxHeight="76" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality"/>
-              <TextBlock Grid.Row="1" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" FontWeight="SemiBold" FontStretch="SemiCondensed" FontSize="15" MaxHeight="76" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Row="1" Text="{Binding Name}" TextWrapping="Wrap" TextAlignment="Center" FontWeight="SemiBold" FontSize="15" MaxHeight="76" TextTrimming="CharacterEllipsis"/>
             </Grid>
           </Border>
           <Border x:Name="Pic" CornerRadius="7" Opacity="0" RenderOptions.BitmapScalingMode="HighQuality">
@@ -441,7 +441,7 @@
     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <StackPanel x:Name="Heading" VerticalAlignment="Bottom">
       <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
-      <TextBlock x:Name="GameTitle" FontWeight="SemiBold" FontStretch="SemiCondensed" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="GameTitle" LineStackingStrategy="BlockLineHeight" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
       <StackPanel Orientation="Horizontal" Height="28">
         <TextBlock x:Name="Meta" Foreground="{DynamicResource Soft}" FontSize="15" Margin="1,0,14,0" VerticalAlignment="Bottom"/>
         <Button x:Name="Remove" Style="{StaticResource Link}" Content="{DynamicResource L.Remove}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
@@ -452,10 +452,10 @@
       <Button x:Name="Play" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="220" MaxWidth="310">
         <DockPanel>
           <TextBlock Text="&#xF5B0;" Style="{StaticResource Glyph}" FontSize="17" Margin="0,0,13,0"/>
-          <TextBlock x:Name="PlayText" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          <TextBlock x:Name="PlayText" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
         </DockPanel>
       </Button>
-      <Button x:Name="Stop" Style="{StaticResource Quiet}" HorizontalAlignment="Left" MinWidth="220" HorizontalContentAlignment="Center" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed" Visibility="Collapsed"/>
+      <Button x:Name="Stop" Style="{StaticResource Quiet}" HorizontalAlignment="Left" MinWidth="220" HorizontalContentAlignment="Center" FontSize="19" FontWeight="SemiBold" Visibility="Collapsed"/>
       <TextBlock x:Name="Note" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Visibility="Collapsed" Text="{DynamicResource L.Note}"/>
       <CheckBox x:Name="Only" Style="{StaticResource Switch}" HorizontalAlignment="Left">
         <StackPanel><TextBlock Text="{DynamicResource L.Only}"/><TextBlock Text="{DynamicResource L.OnlyTip}" Foreground="{DynamicResource Soft}" FontSize="12.5"/></StackPanel>
@@ -464,12 +464,12 @@
         <Button x:Name="MakePrimary" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="220">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="17" Margin="0,0,13,0"/>
-            <TextBlock Text="{DynamicResource L.MakePrimary}" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed"/>
+            <TextBlock Text="{DynamicResource L.MakePrimary}" FontSize="19" FontWeight="SemiBold"/>
           </StackPanel>
         </Button>
         <StackPanel x:Name="IsPrimary" Orientation="Horizontal">
           <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}" FontSize="17" Margin="1,0,12,0"/>
-          <TextBlock Text="{DynamicResource L.IsPrimary}" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed" VerticalAlignment="Center"/>
+          <TextBlock Text="{DynamicResource L.IsPrimary}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </StackPanel>
         <TextBlock Style="{StaticResource Tip}" FontSize="14" Margin="1,14,0,0" Text="{DynamicResource L.PrimaryTip}"/>
       </StackPanel>
@@ -557,7 +557,7 @@
   </ListBox>
 
   <StackPanel x:Name="Empty" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="40,0,40,20" Visibility="Collapsed">
-    <TextBlock x:Name="EmptyTitle" FontSize="22" FontWeight="SemiBold" FontStretch="SemiCondensed" TextAlignment="Center" TextWrapping="Wrap"/>
+    <TextBlock x:Name="EmptyTitle" FontSize="22" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
     <TextBlock x:Name="EmptyText" Foreground="{DynamicResource Soft}" FontSize="15" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,18" MaxWidth="380"/>
     <Button x:Name="EmptyButton" Style="{StaticResource Quiet}" Height="42" HorizontalAlignment="Center"/>
   </StackPanel>
@@ -565,7 +565,7 @@
 
   <!-- Vista Pantallas: los ajustes de la elegida -->
   <ScrollViewer x:Name="Settings" Grid.Row="2" Grid.RowSpan="2" Focusable="False" Template="{StaticResource OverlayScroll}" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-    <Grid x:Name="SettingsBody" Margin="40,16,40,10" VerticalAlignment="Top">
+    <Grid x:Name="SettingsBody" Margin="40,12,40,8" VerticalAlignment="Top">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="310"/><ColumnDefinition Width="36"/><ColumnDefinition MaxWidth="440"/><ColumnDefinition Width="36"/><ColumnDefinition MaxWidth="440"/>
       </Grid.ColumnDefinitions>
@@ -639,6 +639,6 @@
   <!-- Al arrastrar un archivo encima -->
   <Grid x:Name="Drop" Grid.RowSpan="5" Background="#E6000000" AllowDrop="True" Visibility="Collapsed">
     <Rectangle Margin="26" RadiusX="18" RadiusY="18" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeDashArray="6 5" IsHitTestVisible="False"/>
-    <TextBlock Text="{DynamicResource L.Drop}" FontSize="30" FontWeight="SemiBold" FontStretch="SemiCondensed" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+    <TextBlock Text="{DynamicResource L.Drop}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
   </Grid>
 </Grid>

@@ -331,14 +331,14 @@ namespace ScreenManagement
 
         TextBlock Text(string t, double size, bool bold)
         {
-            return new TextBlock { Text = t, FontSize = size, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, FontFamily = TextElement.GetFontFamily(this), TextTrimming = TextTrimming.CharacterEllipsis };
+            return new TextBlock { Text = t, FontSize = size, LineHeight = size * 1.2, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, FontFamily = TextElement.GetFontFamily(this), TextTrimming = TextTrimming.CharacterEllipsis };
         }
         static double Wide(TextBlock t) { t.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return t.DesiredSize.Width; }
 
         // Null si no cabe. Un nombre larguísimo se acorta, pero nunca a menos de 110.
         FrameworkElement Beside(string n, string name, string line, double big, double mid, double small, Thickness m, double width)
         {
-            var number = Text(n, big, true); number.FontStretch = FontStretches.SemiCondensed; number.VerticalAlignment = VerticalAlignment.Center; number.Margin = new Thickness(0, 0, big / 3, 0);
+            var number = Text(n, big, true); number.VerticalAlignment = VerticalAlignment.Center; number.Margin = new Thickness(0, 0, big / 3, 0);
             var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             if (m.Left + Wide(number) + Lines(lines, name, line, mid, small) + m.Right > width) return null;
             var row = new DockPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = m }; TextBlock.SetForeground(row, Brushes.White);
@@ -346,7 +346,7 @@ namespace ScreenManagement
         }
         FrameworkElement Stacked(string n, string name, string line, Thickness m, double width)
         {
-            var number = Text(n, 25, true); number.FontStretch = FontStretches.SemiCondensed;
+            var number = Text(n, 25, true);
             var all = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = m }; TextBlock.SetForeground(all, Brushes.White);
             all.Children.Add(number);
             return m.Left + Lines(all, name, line, 13, 11.5) + m.Right > width ? null : all;
@@ -414,8 +414,8 @@ namespace ScreenManagement
             if (mark != null) sign = new Image { Source = mark, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
             else if (img == null && !string.IsNullOrEmpty(a.Name))
             {
-                var t = Text(a.Name, 48, true); t.FontStretch = FontStretches.SemiCondensed; t.Foreground = Brushes.White; t.TextAlignment = TextAlignment.Center;
-                double word = a.Name.Split(' ').Max(x => { var one = Text(x, 48, true); one.FontStretch = FontStretches.SemiCondensed; return Wide(one); });
+                var t = Text(a.Name, 48, true); t.Foreground = Brushes.White; t.TextAlignment = TextAlignment.Center;
+                double word = a.Name.Split(' ').Max(x => Wide(Text(x, 48, true)));
                 t.TextWrapping = TextWrapping.Wrap; t.TextTrimming = TextTrimming.None; t.Padding = new Thickness(2, 0, 2, 0); t.MaxWidth = Math.Max(word + 6, tall ? 210 : 400); t.MinWidth = Math.Min(t.MaxWidth, tall ? 150 : 260);
                 sign = new Viewbox { Child = t }; if (tall) side = 9;
             }
@@ -620,12 +620,12 @@ namespace ScreenManagement
             Topmost = true; ShowInTaskbar = false; ShowActivated = false; IsHitTestVisible = false; Title = Lang.Display(d.Number);
             Width = Height = 200; Opacity = 0;
             var text = new StackPanel { Margin = new Thickness(64, 18, 64, 34) };
-            text.Children.Add(new TextBlock { Text = d.Number.ToString(), FontSize = 190, FontWeight = FontWeights.SemiBold, FontStretch = FontStretches.SemiCondensed,
+            text.Children.Add(new TextBlock { Text = d.Number.ToString(), FontSize = 190, FontWeight = FontWeights.SemiBold,
                 Foreground = new SolidColorBrush(p.Colors[6]), HorizontalAlignment = HorizontalAlignment.Center });
             text.Children.Add(new TextBlock { Text = d.Name, FontSize = 34, Foreground = new SolidColorBrush(p.Colors[5]), HorizontalAlignment = HorizontalAlignment.Center });
             Content = new Viewbox { Stretch = Stretch.Uniform, Child = new Border { CornerRadius = new CornerRadius(34), Background = new SolidColorBrush(p.Colors[0]),
                 BorderBrush = new SolidColorBrush(p.Colors[3]), BorderThickness = new Thickness(2), Child = text } };
-            FontFamily = new FontFamily("Bahnschrift, Segoe UI");
+            FontFamily = new FontFamily("Segoe UI");
             Loaded += delegate
             {
                 Place(); Motion.To(this, OpacityProperty, 1, 180);

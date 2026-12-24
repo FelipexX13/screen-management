@@ -341,7 +341,7 @@ namespace ScreenManagement
     </ControlTemplate></Setter.Value></Setter></Style>
     <Style TargetType='Button'>
       <Setter Property='Height' Value='54'/><Setter Property='Cursor' Value='Hand'/>
-      <Setter Property='FontSize' Value='19'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='FontStretch' Value='SemiCondensed'/>
+      <Setter Property='FontSize' Value='19'/><Setter Property='FontWeight' Value='SemiBold'/>
       <Setter Property='FocusVisualStyle' Value='{StaticResource Ring}'/>
       <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='Button'>
         <Grid x:Name='All' RenderTransformOrigin='.5,.5'>
@@ -357,13 +357,13 @@ namespace ScreenManagement
     </Style>
   </Viewbox.Resources>
   <Border x:Name='Edge' Width='640' Height='264' BorderBrush='{DynamicResource Line}'
-          TextElement.Foreground='{DynamicResource Text}' TextElement.FontFamily='Bahnschrift, Segoe UI'>
+          TextElement.Foreground='{DynamicResource Text}' TextElement.FontFamily='Segoe UI'>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width='214'/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <TextBlock x:Name='Count' FontSize='156' FontWeight='SemiBold' FontStretch='SemiCondensed' Foreground='{DynamicResource Accent}'
+      <TextBlock x:Name='Count' FontSize='156' FontWeight='SemiBold' Foreground='{DynamicResource Accent}'
                  HorizontalAlignment='Center' VerticalAlignment='Center' AutomationProperties.Name='{DynamicResource L.Seconds}'/>
       <StackPanel Grid.Column='1' VerticalAlignment='Center' Margin='0,0,36,0'>
-        <TextBlock Text='{DynamicResource L.Ask}' FontSize='40' FontWeight='SemiBold' FontStretch='SemiCondensed'/>
+        <TextBlock Text='{DynamicResource L.Ask}' FontSize='40' FontWeight='SemiBold'/>
         <TextBlock Text='{DynamicResource L.AskTip}' Foreground='{DynamicResource Soft}' FontSize='17' TextWrapping='Wrap' Margin='1,4,0,0'/>
         <StackPanel Orientation='Horizontal' Margin='0,22,0,0'>
           <Button x:Name='Keep' Content='{DynamicResource L.Keep}' Foreground='{DynamicResource OnAccent}' Background='{DynamicResource Accent}' Tag='{DynamicResource AccentHover}'/>

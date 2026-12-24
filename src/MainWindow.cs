@@ -432,8 +432,8 @@ namespace ScreenManagement
             foreach (double size in new[] { 46.0, 40, 34, 28, 24 })
             {
                 var f = new FormattedText(title.Text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                    new Typeface(title.FontFamily, title.FontStyle, title.FontWeight, title.FontStretch), size, Brushes.White, 1) { MaxTextWidth = width };
-                title.FontSize = size; title.MaxHeight = room;
+                    new Typeface(title.FontFamily, title.FontStyle, title.FontWeight, title.FontStretch), size, Brushes.White, 1) { MaxTextWidth = width, LineHeight = size * 1.15 };
+                title.FontSize = size; title.LineHeight = size * 1.15; title.MaxHeight = room;
                 if (f.MinWidth <= width && f.Height <= room) break;
             }
         }
@@ -463,11 +463,27 @@ namespace ScreenManagement
                 // WPF congela los colores que comparten las plantillas, salvo que ya estén
                 // animados: por eso también el primer color entra con una animación.
                 var b = Resources[Palette.Keys[i]] as SolidColorBrush; bool first = b == null;
-                if (first) b = new SolidColorBrush(p.Colors[i]);
-                b.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(p.Colors[i], TimeSpan.FromMilliseconds(first || !Motion.On ? 0 : 500)));
+                var c = glass ? Frosted(p, i) : p.Colors[i];
+                if (first) b = new SolidColorBrush(c);
+                b.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(c, TimeSpan.FromMilliseconds(first || !Motion.On ? 0 : 500)));
                 if (first) Resources[Palette.Keys[i]] = b;
             }
             TintBorder();
+        }
+
+        /// Sobre el vidrio, el fondo solo lo tiñe y las superficies son luz encima. Lo que flota sigue opaco.
+        static Color Frosted(Palette p, int i)
+        {
+            var c = p.Colors[i == 1 || i == 3 ? 5 : i]; c.A = (byte)(i == 0 ? 140 : i == 1 ? 24 : i == 3 ? 52 : 255); return c;
+        }
+
+        bool glass;
+        /// El vidrio esmerilado de Windows 11, que deja ver lo de atrás difuminado. Donde no exista, el fondo sigue liso.
+        internal void Frost()
+        {
+            glass = true; Background = Brushes.Transparent; Paint(palette);
+            // Desde abajo y no por los cuatro lados: así Windows no dibuja sus botones detrás de los nuestros.
+            WindowChrome.GetWindowChrome(this).GlassFrameThickness = new Thickness(0, 0, 0, 9999);
         }
 
         void TintBorder() // el borde de la ventana, en Windows 11
@@ -658,10 +674,12 @@ namespace ScreenManagement
         protected override void OnSourceInitialized(EventArgs e)
         {
             // Antes de la base: ella ya dispara Loaded, que necesita saber si hay atajo.
-            hwnd = new WindowInteropHelper(this).Handle; HwndSource.FromHwnd(hwnd).AddHook(Hook);
+            hwnd = new WindowInteropHelper(this).Handle;
             int on = 1; DwmSetWindowAttribute(hwnd, 20, ref on, 4); TintBorder();
+            int acrylic = 3; if (!Testing && !SystemParameters.HighContrast && DwmSetWindowAttribute(hwnd, 38, ref acrylic, 4) == 0) Frost();
             hotkey = Testing || RegisterHotKey(hwnd, 1, 0x4000 | 1 | 2, 0x4D);
             base.OnSourceInitialized(e);
+            HwndSource.FromHwnd(hwnd).AddHook(Hook); // después de WindowChrome, que si no contesta primero y apaga el vidrio
         }
 
         protected override void OnStateChanged(EventArgs e)
@@ -689,6 +707,8 @@ namespace ScreenManagement
 
         IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
         {
+            // Windows cambia el vidrio por un gris liso al perder el foco: se le contesta que la ventana sigue activa.
+            if (msg == 0x86 && glass) { handled = true; return DefWindowProc(h, msg, new IntPtr(1), new IntPtr(-1)); }
             if (msg == 0x312) { string s = Win.MoveActiveToNext(); if (s != null) Toast(s, false); handled = true; }
             else if (msg == Program.ShowMessage && msg != 0)
             {
@@ -700,6 +720,7 @@ namespace ScreenManagement
 
         [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, int mod, int key);
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+        [DllImport("user32.dll")] static extern IntPtr DefWindowProc(IntPtr h, int m, IntPtr w, IntPtr l);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
     }
 }

@@ -69,6 +69,10 @@ namespace ScreenManagement
             var after = Said(w); Check("al volver al español todo queda como antes", before.OrderBy(x => x).SequenceEqual(after.OrderBy(x => x)), string.Join(" | ", before.Except(after).Concat(after.Except(before)).Take(8)));
 
             Transitions(w);
+            // Con el vidrio de Windows 11: la onda le quita el fondo a la foto y tiene que devolverlo.
+            w.Frost(); Pump(700); w.Find<RadioButton>("LangEn").IsChecked = true; Pump(120); Save(w.Root, 96, Path.Combine(dir, "onda-vidrio.png")); Pump(900);
+            w.Find<RadioButton>("LangEs").IsChecked = true; Pump(900);
+            var veil = ((Grid)w.Root).Background as System.Windows.Media.SolidColorBrush; Check("con vidrio, el fondo sigue translúcido tras cambiar de idioma", veil != null && veil.Color.A > 90 && veil.Color.A < 200, veil == null ? "sin fondo" : veil.Color.ToString());
             // La vista Pantallas, con el gestor simulado.
             Displays.Override = null; Wallpaper.Override = id => null; f = FakeScreens.Use(3); m = w; Announce(); w.SetView(true); m.Pick("b"); Settle(); Speak(w, "en"); Settle();
             foreach (var z in new[] { new Size(880, 600), new Size(1200, 760), new Size(1920, 1040) })

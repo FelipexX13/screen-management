@@ -8,7 +8,7 @@ using System.Windows;
 
 [assembly: AssemblyTitle("Screen Management")]
 [assembly: AssemblyProduct("Screen Management")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.1.1.0")]
 // Sin esto, WPF usa el modo antiguo y se ve borroso en pantallas con distinta escala.
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
