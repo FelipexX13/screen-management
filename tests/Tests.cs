@@ -32,6 +32,7 @@ namespace ScreenManagement
     ///   Tests.exe interfaz carpeta [parte]
     ///   Tests.exe foto     carpeta escenario    guarda foto-escenario.png
     ///   Tests.exe gestor   carpeta [parte]      el gestor de pantallas (TestsPantallas.cs)
+    ///   Tests.exe imagenes carpeta              las del README (TestsImagenes.cs)
     static partial class Tests
     {
         static readonly string[] Scenarios = {
@@ -57,7 +58,7 @@ namespace ScreenManagement
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true });
             if (a.Length < 2 || (a[0] == "foto" && a.Length < 3))
             {
-                Console.WriteLine("Uso: Tests.exe todo|logica|partida|interfaz|gestor carpeta   o   Tests.exe foto|gestor carpeta cual");
+                Console.WriteLine("Uso: Tests.exe todo|logica|partida|interfaz|gestor|imagenes carpeta   o   Tests.exe foto|gestor carpeta cual");
                 Console.WriteLine("Escenarios: " + string.Join(", ", Scenarios));
                 Console.WriteLine("Partes de interfaz: " + string.Join(", ", InterfaceParts));
                 Console.WriteLine("Partes del gestor: " + string.Join(", ", ManagerParts));
@@ -68,6 +69,7 @@ namespace ScreenManagement
             if (a[0] == "todo") return All(new[] { new[] { "partida" } }.Concat(views).Concat(parts).Concat(new[] { new[] { "logica" } }).Concat(Scenarios.Select(s => new[] { "foto", s })));
             if (a.Length < 3 && (a[0] == "gestor" || a[0] == "interfaz")) return All(a[0] == "gestor" ? parts : views);
 
+            if (a.Length < 3 && a[0] == "imagenes") return All(ImageParts.Select(m => new[] { "imagenes", m }));
             string part = a.Length > 2 ? a[0] + "-" + a[2] : a[0];
             Config.Dir = Path.Combine(dir, "ajustes", part);
             if (Directory.Exists(Config.Dir)) Directory.Delete(Config.Dir, true);
@@ -86,6 +88,7 @@ namespace ScreenManagement
                 else if (a[0] == "interfaz") Interface(a[2]);
                 else if (a[0] == "foto") Photo(a[2]);
                 else if (a[0] == "gestor") Manager(a[2]);
+                else if (a[0] == "imagenes") Images(a[2]);
                 else { Console.WriteLine("No conozco la prueba " + a[0]); return 2; }
             }
             catch (Exception e) { Check("la prueba llega al final", false, e.ToString()); }

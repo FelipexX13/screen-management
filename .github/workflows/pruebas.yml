@@ -1,0 +1,30 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar la app
+        shell: cmd
+        run: .\compilar.cmd /q
+      - name: Probar
+        shell: cmd
+        run: .\probar.cmd /q
+      - name: Guardar el detalle si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: detalle
+          path: |
+            pruebas/*.txt
+            pruebas/*.png
