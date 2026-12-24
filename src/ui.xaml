@@ -58,12 +58,21 @@
       <Setter Property="Padding" Value="16,0"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="B" CornerRadius="10" Background="{DynamicResource Raised}" Padding="{TemplateBinding Padding}">
-          <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
-        </Border>
+        <Grid x:Name="B" RenderTransformOrigin=".5,.5">
+          <Grid.RenderTransform><ScaleTransform x:Name="Press"/></Grid.RenderTransform>
+          <Border CornerRadius="10" Background="{DynamicResource Raised}"/>
+          <Border x:Name="Hot" CornerRadius="10" Background="{DynamicResource Hover}" Opacity="0"/>
+          <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+        </Grid>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
-          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Line}"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To=".98" Duration="0:0:0.06"/><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To=".96" Duration="0:0:0.06"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.15"/><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.15"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".45"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
@@ -95,7 +104,10 @@
           <Border x:Name="Hot" Background="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Opacity="0"/>
           <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource Glyph}" FontSize="10" HorizontalAlignment="Center"/>
         </Grid>
-        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hot" Property="Opacity" Value="1"/></Trigger></ControlTemplate.Triggers>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
 
@@ -153,7 +165,7 @@
         <Border x:Name="B" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
-          <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter TargetName="B" Property="Background" Value="{DynamicResource Line}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".45"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
@@ -171,11 +183,10 @@
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
         <Grid x:Name="All" Background="Transparent">
           <ContentPresenter Margin="13,0" VerticalAlignment="Center"/>
-          <Border x:Name="Line" Height="3" Margin="13,0" CornerRadius="1.5" VerticalAlignment="Bottom" Background="{DynamicResource Accent}" Visibility="Collapsed"/>
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
-          <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter TargetName="Line" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="All" Property="Opacity" Value=".45"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
@@ -239,7 +250,10 @@
             <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="0:0:0.13"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="0:0:0.13"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions>
             <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2"/><DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
           </Trigger>
-          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Sel" Property="Opacity" Value="1"/></Trigger>
+          <Trigger Property="IsSelected" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Sel" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -290,21 +304,31 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
-        <Border x:Name="B" CornerRadius="10" Background="{DynamicResource Raised}" BorderThickness="2" BorderBrush="Transparent" Height="98">
-          <StackPanel>
+        <Grid Height="98">
+          <Border CornerRadius="10" Background="{DynamicResource Raised}"/>
+          <Border x:Name="Hot" CornerRadius="10" Background="{DynamicResource Hover}" Opacity="0"/>
+          <Border x:Name="On" CornerRadius="10" BorderThickness="2" BorderBrush="{DynamicResource Accent}" Opacity="0"/>
+          <StackPanel Margin="2">
             <Grid Height="40" Margin="0,9,0,0">
               <Border x:Name="Frame" Width="40" Height="26" CornerRadius="3" BorderThickness="2" BorderBrush="{DynamicResource Soft}"/>
               <TextBlock x:Name="Letter" Text="A" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin=".5,.5"/>
             </Grid>
             <TextBlock Text="{TemplateBinding Content}" FontSize="12.5" TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"/>
           </StackPanel>
-        </Border>
+        </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="Tag" Value="90"><Setter TargetName="Frame" Property="Width" Value="26"/><Setter TargetName="Frame" Property="Height" Value="40"/></Trigger>
           <Trigger Property="Tag" Value="180"><Setter TargetName="Letter" Property="RenderTransform"><Setter.Value><RotateTransform Angle="180"/></Setter.Value></Setter></Trigger>
           <Trigger Property="Tag" Value="270"><Setter TargetName="Frame" Property="Width" Value="26"/><Setter TargetName="Frame" Property="Height" Value="40"/><Setter TargetName="Letter" Property="RenderTransform"><Setter.Value><RotateTransform Angle="180"/></Setter.Value></Setter></Trigger>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
-          <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Hot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -360,9 +384,12 @@
           <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
             <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
               <Border x:Name="B" CornerRadius="10" Background="{DynamicResource Raised}">
-                <TextBlock Text="&#xE70D;" Style="{StaticResource Glyph}" FontSize="11" HorizontalAlignment="Right" Margin="0,0,15,0" Foreground="{DynamicResource Soft}"/>
+                <TextBlock Text="&#xE70D;" Style="{StaticResource Glyph}" FontSize="11" HorizontalAlignment="Right" Margin="0,0,15,0" Foreground="{DynamicResource Soft}" RenderTransformOrigin=".5,.5"><TextBlock.RenderTransform><RotateTransform x:Name="Flip"/></TextBlock.RenderTransform></TextBlock>
               </Border>
-              <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger></ControlTemplate.Triggers>
+              <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Flip" Storyboard.TargetProperty="Angle" To="180" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Flip" Storyboard.TargetProperty="Angle" To="0" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger></ControlTemplate.Triggers>
             </ControlTemplate></ToggleButton.Template>
           </ToggleButton>
           <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="15,0,36,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -453,11 +480,14 @@
       <!-- Lo que no quepa a lo ancho no se muestra. -->
       <WrapPanel HorizontalAlignment="Center" Panel.ZIndex="1" ClipToBounds="True">
         <Border x:Name="Modes" Height="34" CornerRadius="9" Background="{DynamicResource Raised}" Padding="3" Visibility="Collapsed">
-          <StackPanel Orientation="Horizontal">
+          <Grid>
+          <Border x:Name="ModesMark" CornerRadius="7" HorizontalAlignment="Left" Background="{DynamicResource Line}"/>
+          <StackPanel x:Name="ModesRow" Orientation="Horizontal">
             <RadioButton x:Name="ModeExtend" Style="{StaticResource Segment}" GroupName="modo" Content="{DynamicResource L.Extend}" ToolTip="{DynamicResource L.ExtendTip}"/>
             <RadioButton x:Name="ModeClone" Style="{StaticResource Segment}" GroupName="modo" Content="{DynamicResource L.Clone}" ToolTip="{DynamicResource L.CloneTip}"/>
             <RadioButton x:Name="ModeOnly" Style="{StaticResource Segment}" GroupName="modo" Content="{DynamicResource L.Alone}" ToolTip="{DynamicResource L.AloneTip}"/>
           </StackPanel>
+          </Grid>
         </Border>
         <TextBlock x:Name="Ask" Foreground="{DynamicResource Soft}" Height="34" Padding="0,9,0,0"/>
         <Button x:Name="AllOn" Style="{StaticResource Link}" Content="{DynamicResource L.AllOn}" Height="34" Margin="16,0,0,0" Visibility="Collapsed"/>
@@ -471,18 +501,24 @@
   <DockPanel Grid.Row="0" LastChildFill="False">
     <Image x:Name="Logo" Width="18" Height="18" Margin="16,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
     <TextBlock Text="Screen Management" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Soft}"/>
-    <StackPanel x:Name="Views" Orientation="Horizontal" Margin="22,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
+    <Grid Margin="22,0,0,0">
+    <StackPanel x:Name="Views" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
       <RadioButton x:Name="ViewPlay" Style="{StaticResource Tab}" GroupName="vista" Content="{DynamicResource L.Play}" IsChecked="True"/>
       <RadioButton x:Name="ViewScreens" Style="{StaticResource Tab}" GroupName="vista" Content="{DynamicResource L.Screens}"/>
     </StackPanel>
+    <Border x:Name="ViewsMark" Height="3" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Bottom" Background="{DynamicResource Accent}" IsHitTestVisible="False"/>
+    </Grid>
     <Button x:Name="Close" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE8BB;" Tag="#C42B1C" AutomationProperties.Name="{DynamicResource L.Close}"/>
     <Button x:Name="Max" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="{DynamicResource L.Maximize}"/>
     <Button x:Name="Min" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="{DynamicResource L.Minimize}"/>
     <Border x:Name="Langs" DockPanel.Dock="Right" Height="26" Margin="0,0,14,0" CornerRadius="8" Background="{DynamicResource Raised}" Padding="2" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{DynamicResource L.Language}">
-      <StackPanel Orientation="Horizontal" TextElement.FontSize="12">
+      <Grid>
+      <Border x:Name="LangsMark" CornerRadius="6" HorizontalAlignment="Left" Background="{DynamicResource Line}"/>
+      <StackPanel x:Name="LangsRow" Orientation="Horizontal" TextElement.FontSize="12">
         <RadioButton x:Name="LangEn" Style="{StaticResource Mini}" GroupName="idioma" Content="EN" ToolTip="English" AutomationProperties.Name="English"/>
         <RadioButton x:Name="LangEs" Style="{StaticResource Mini}" GroupName="idioma" Content="ES" ToolTip="Español" AutomationProperties.Name="Español"/>
       </StackPanel>
+      </Grid>
     </Border>
   </DockPanel>
 
@@ -497,10 +533,13 @@
       </Button>
     </Grid>
     <Border CornerRadius="10" Background="{DynamicResource Raised}" Padding="3" Margin="12,0,0,0">
-      <StackPanel Orientation="Horizontal">
+      <Grid>
+      <Border x:Name="OrderMark" CornerRadius="7" HorizontalAlignment="Left" Background="{DynamicResource Line}"/>
+      <StackPanel x:Name="OrderRow" Orientation="Horizontal">
         <RadioButton x:Name="Recent" Style="{StaticResource Segment}" GroupName="orden" Content="{DynamicResource L.Recent}"/>
         <RadioButton x:Name="ByName" Style="{StaticResource Segment}" GroupName="orden" Content="{DynamicResource L.ByName}"/>
       </StackPanel>
+      </Grid>
     </Border>
     <Button x:Name="Add" DockPanel.Dock="Right" Style="{StaticResource Quiet}">
       <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource L.Add}"/></StackPanel>

@@ -97,11 +97,15 @@ namespace ScreenManagement
         static Config Settings() { var c = Config.Load(); Lang.Use(c.Language); return c; }
 
         /// Cambia el idioma sin cerrar nada: los textos fijos salen de los recursos y los demás se vuelven a escribir.
-        internal void Speak(string code)
+        internal async void Speak(string code)
         {
             if (stage != Stage.Idle || page.Busy || Lang.Spanish == (code == "es")) return;
+            var wave = Motion.On && IsVisible && WindowState != WindowState.Minimized ? new Wave((Grid)root) : null;
             config.Language = code; Lang.Use(code); Lang.Fill(Resources); Save(); HideToast();
             HintSearch(); RefreshDisplays(); if (scanned) Filter(Current == null ? null : Current.Game.Id); else ShowGame();
+            if (wave == null) return;
+            if (screens) await Task.WhenAny(page.Reading, Task.Delay(600)); // los ajustes se escriben al terminar de leer la pantalla
+            var from = Find<Border>("Langs"); wave.Go(from.TranslatePoint(new Point(from.ActualWidth / 2, from.ActualHeight / 2), root));
         }
 
         void HintSearch() { search.Tag = tiles.Count > 1 ? Lang.T("Search " + tiles.Count + " games", "Buscar en " + tiles.Count + " juegos") : Lang.T("Search games", "Buscar juego"); }
@@ -134,6 +138,8 @@ namespace ScreenManagement
             Find<RadioButton>("ViewScreens").Checked += delegate { SetView(true); };
             var en = Find<RadioButton>("LangEn"); var es = Find<RadioButton>("LangEs"); (Lang.Spanish ? es : en).IsChecked = true;
             en.Checked += delegate { Speak("en"); }; es.Checked += delegate { Speak("es"); };
+            new Glider(Find<StackPanel>("LangsRow"), Find<Border>("LangsMark"), 0); new Glider(Find<StackPanel>("Views"), Find<Border>("ViewsMark"), 13);
+            new Glider(Find<StackPanel>("ModesRow"), Find<Border>("ModesMark"), 0); new Glider(Find<StackPanel>("OrderRow"), Find<Border>("OrderMark"), 0);
             map.Picked += Pick; map.Launch += Play;
             which.Click += delegate { if (extend && !screens) page.Extend(); else foreach (var d in map.Displays) new NumberOverlay(d, palette).Show(); };
 
@@ -186,7 +192,13 @@ namespace ScreenManagement
             screens = on; HideToast(); map.Arranging = on;
             UIElement library = Find<Grid>("Library"), settings = Find<ScrollViewer>("Settings");
             Seen(library, !on); Seen(settings, on);
-            if (Motion.On) (on ? settings : library).BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { FillBehavior = FillBehavior.Stop });
+            if (Motion.On)
+            {
+                // Entra desde el lado de su pestaña.
+                var come = on ? settings : library; var side = new TranslateTransform(on ? 32 : -32, 0); come.RenderTransform = side;
+                come.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { FillBehavior = FillBehavior.Stop });
+                Motion.To(side, TranslateTransform.XProperty, 0, 380);
+            }
             FitRows(); UpdateTop(); FillHints(); UpdatePlay();
             if (on) { map.SetArt(null); page.Show(); PaintScreen(); } else { shownGame = null; ShowGame(); }
         }
@@ -573,7 +585,7 @@ namespace ScreenManagement
 
         internal void Toast(string text, bool sticky)
         {
-            var box = Find<Grid>("ToastBox"); Find<TextBlock>("ToastText").Text = text;
+            var box = Find<Grid>("ToastBox"); Find<TextBlock>("ToastText").Text = text; toastTurn++; box.IsHitTestVisible = true;
             toastTimer.Stop(); if (!sticky) toastTimer.Start();
             if (box.Visibility != Visibility.Visible)
             {
@@ -582,7 +594,13 @@ namespace ScreenManagement
             Motion.To(box, OpacityProperty, 1, 220); Motion.To(box.RenderTransform, TranslateTransform.YProperty, 0, 320);
         }
 
-        internal void HideToast() { toastTimer.Stop(); Find<Grid>("ToastBox").Visibility = Visibility.Collapsed; }
+        int toastTurn;
+        internal void HideToast()
+        {
+            toastTimer.Stop(); var box = Find<Grid>("ToastBox"); int turn = ++toastTurn; if (box.Visibility != Visibility.Visible) return;
+            box.IsHitTestVisible = false; Motion.To(box, OpacityProperty, 0, 140); Motion.To(box.RenderTransform, TranslateTransform.YProperty, 10, 140);
+            Motion.After(150, delegate { if (turn == toastTurn) box.Visibility = Visibility.Collapsed; }); // salvo que haya llegado otro
+        }
 
         void FillHints()
         {

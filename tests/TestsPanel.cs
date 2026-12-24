@@ -61,7 +61,7 @@ namespace ScreenManagement
         static List<RadioButton> TurnButtons() { return F<UniformGrid>("Turns").Children.OfType<RadioButton>().ToList(); }
         static List<RadioButton> RateButtons() { return F<WrapPanel>("Rates").Children.OfType<RadioButton>().ToList(); }
         static string Chosen(string box) { var c = F<ComboBox>(box).SelectedItem as Choice; return c == null ? "nada" : c.Text; }
-        static string ToastSays() { return Vis("ToastBox") ? F<TextBlock>("ToastText").Text : ""; }
+        static string ToastSays() { return Vis("ToastBox") && F<Grid>("ToastBox").IsHitTestVisible ? F<TextBlock>("ToastText").Text : ""; }
 
         // Como un clic de verdad, pero sin esperar.
         static void Tap(ButtonBase b) { typeof(ButtonBase).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(b, null); }

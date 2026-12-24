@@ -86,7 +86,10 @@ namespace ScreenManagement
         // ---------- Mostrar ----------
 
         /// Lee la pantalla elegida y llena los controles.
-        internal async void Show()
+        internal void Show() { Reading = Load(); }
+        internal Task Reading { get; private set; }
+
+        async Task Load()
         {
             var d = map.Selected; if (d == null) return;
             int turn = ++reading;

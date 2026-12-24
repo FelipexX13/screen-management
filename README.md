@@ -12,7 +12,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/FelipexX13/screen-management/tests.yml?branch=main&label=tests)](../../actions/workflows/tests.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-5B8DEF)](LICENSE)
 
-[Get started](#get-started) · [Displays](#manage-your-displays) · [FAQ](#faq) · [Español](#español)
+[Get started](#get-started) | [Displays](#manage-your-displays) | [FAQ](#faq) | [Español](#español)
 
 <img src="docs/play.png" width="820" alt="The Play section: a selected game, a drawing of three displays with the LG selected, the Play on LG ULTRAGEAR button and the game grid.">
 

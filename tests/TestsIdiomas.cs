@@ -18,7 +18,26 @@ namespace ScreenManagement
                 .Concat(Descendants<FrameworkElement>(w.Root).Where(e => !Inside<ListBox>(e)).Select(e => System.Windows.Automation.AutomationProperties.GetName(e)).Where(s => s != "")).ToList();
         }
 
-        static void Speak(MainWindow w, string code) { w.Find<RadioButton>(code == "es" ? "LangEs" : "LangEn").IsChecked = true; Until(() => w.Ready, 5000); Pump(250); }
+        static void Speak(MainWindow w, string code) { w.Find<RadioButton>(code == "es" ? "LangEs" : "LangEn").IsChecked = true; Until(() => w.Ready, 5000); Pump(800); }
+
+        /// La onda del cambio de idioma y las marcas que se deslizan: cuadros para mirarlas y que no dejen rastro.
+        static void Transitions(MainWindow w)
+        {
+            if (!Motion.On) { Info("Windows tiene apagadas las animaciones: no hay nada que mirar"); return; }
+            Func<int> waves = () => ((Grid)w.Root).Children.OfType<Image>().Count(i => "onda".Equals(i.Tag));
+            Func<string, string, double> gap = (button, mark) => { var b = w.Find<RadioButton>(button); var k = w.Find<Border>(mark); return Math.Abs(b.TranslatePoint(new Point(b.ActualWidth / 2, 0), w.Root).X - k.TranslatePoint(new Point(k.ActualWidth / 2, 0), w.Root).X); };
+            var clock = System.Diagnostics.Stopwatch.StartNew(); w.Find<RadioButton>("LangEn").IsChecked = true; long froze = clock.ElapsedMilliseconds;
+            Check("la onda tapa el cambio desde el primer cuadro", waves() == 1);
+            for (int i = 0; i < 6; i++) { Save(w.Root, 96, Path.Combine(dir, "onda-" + i + ".png")); Pump(70); }
+            Pump(900); Check("la onda no deja nada encima", waves() == 0); Check("cambiar de idioma no congela la ventana", froze < 400, froze + " ms");
+            Check("todos los textos terminan visibles y en su sitio", Descendants<TextBlock>(w.Root).Where(t => t.IsVisible && !Inside<ListBox>(t)).All(t => t.Opacity > .4 && Math.Abs(t.RenderTransform.Value.OffsetY) < .01));
+            foreach (string code in new[] { "LangEs", "LangEn", "LangEs", "LangEn", "LangEs" }) { w.Find<RadioButton>(code).IsChecked = true; Pump(60); }
+            Check("cambiar rápido no amontona ondas", waves() <= 1, waves() + ""); Pump(900);
+            Check("y queda el último, limpio", waves() == 0 && Lang.Spanish && PlayText(w).StartsWith("Jugar en"), PlayText(w));
+            Check("la marca del idioma queda sobre el elegido", gap("LangEs", "LangsMark") < 1); Check("la de la vista también", gap("ViewPlay", "ViewsMark") < 1);
+            w.Find<RadioButton>("ByName").IsChecked = true; Pump(90); double half = gap("ByName", "OrderMark"); Pump(400);
+            Check("la del orden se desliza y llega", half > 1 && gap("ByName", "OrderMark") < 1, "a mitad, a " + (int)half + " px"); w.Find<RadioButton>("Recent").IsChecked = true; Pump(400);
+        }
 
         static void Languages(MainWindow w)
         {
@@ -49,6 +68,7 @@ namespace ScreenManagement
             w.Width = 1200; w.Height = 760; w.Choose(chosen); w.Pick("b"); Speak(w, "es");
             var after = Said(w); Check("al volver al español todo queda como antes", before.OrderBy(x => x).SequenceEqual(after.OrderBy(x => x)), string.Join(" | ", before.Except(after).Concat(after.Except(before)).Take(8)));
 
+            Transitions(w);
             // La vista Pantallas, con el gestor simulado.
             Displays.Override = null; Wallpaper.Override = id => null; f = FakeScreens.Use(3); m = w; Announce(); w.SetView(true); m.Pick("b"); Settle(); Speak(w, "en"); Settle();
             foreach (var z in new[] { new Size(880, 600), new Size(1200, 760), new Size(1920, 1040) })

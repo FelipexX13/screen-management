@@ -13,6 +13,7 @@ People who use it may not be technical: explain changes in plain words, in their
 | What each button does, shortcuts and messages | `src/MainWindow.cs` |
 | The panel that manages the displays | `src/ScreensPage.cs` |
 | The drawing of the displays and its animation | `src/ScreenMap.cs` |
+| The language wave and the marks that slide between options | `src/Transitions.cs` |
 | The colors, taken from each game's art | `src/Palette.cs` |
 | Covers, backgrounds and icons | `src/Art.cs` |
 | The app icon | `src/icono.ico` |
