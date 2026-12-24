@@ -27,7 +27,7 @@ namespace ScreenManagement
         internal enum Stage { Idle, Opening, Playing }
         internal static bool Testing; // fuera de la pantalla, sin atajo global y sin guardar el tamaño
 
-        readonly Config config = Config.Load();
+        readonly Config config = Settings();
         readonly FrameworkElement root;
         readonly ScreenMap map = new ScreenMap();
         readonly ListBox games;
@@ -53,7 +53,7 @@ namespace ScreenManagement
 
         public MainWindow()
         {
-            Paint(palette);
+            Lang.Fill(Resources); Paint(palette);
             Resources["TileW"] = 120.0; Resources["TileH"] = 180.0;
             using (var s = Resource("ui.xaml")) root = (FrameworkElement)XamlReader.Load(s);
             Content = root;
@@ -85,14 +85,26 @@ namespace ScreenManagement
                 string problem = null;
                 try
                 {
-                    if (!Trial.RestorePending()) problem = "La app se cerró mientras probabas un cambio y no pude deshacerlo. Revísalo en Configuración > Pantalla.";
-                    if (!Session.RestorePending()) problem = "La última partida dejó cambiada la pantalla principal y no pude devolverla. Cámbiala en Configuración > Pantalla.";
+                    if (!Trial.RestorePending()) problem = Lang.T("The app closed while you were trying a change and I couldn't undo it. Check it in Settings > System > Display.", "La app se cerró mientras probabas un cambio y no pude deshacerlo. Revísalo en Configuración > Pantalla.");
+                    if (!Session.RestorePending()) problem = Lang.T("The last game left your main display changed and I couldn't restore it. Change it in Settings > System > Display.", "La última partida dejó cambiada la pantalla principal y no pude devolverla. Cámbiala en Configuración > Pantalla.");
                 }
                 catch (Exception e) { problem = e.Message; }
                 if (problem != null) Toast(problem, true);
                 RefreshDisplays(); UpdatePlay(); SmoothScroll(); LoadLibrary();
             };
         }
+
+        static Config Settings() { var c = Config.Load(); Lang.Use(c.Language); return c; }
+
+        /// Cambia el idioma sin cerrar nada: los textos fijos salen de los recursos y los demás se vuelven a escribir.
+        internal void Speak(string code)
+        {
+            if (stage != Stage.Idle || page.Busy || Lang.Spanish == (code == "es")) return;
+            config.Language = code; Lang.Use(code); Lang.Fill(Resources); Save(); HideToast();
+            HintSearch(); RefreshDisplays(); if (scanned) Filter(Current == null ? null : Current.Game.Id); else ShowGame();
+        }
+
+        void HintSearch() { search.Tag = tiles.Count > 1 ? Lang.T("Search " + tiles.Count + " games", "Buscar en " + tiles.Count + " juegos") : Lang.T("Search games", "Buscar juego"); }
 
         static Stream Resource(string name) { return typeof(MainWindow).Assembly.GetManifestResourceStream(name); }
 
@@ -120,6 +132,8 @@ namespace ScreenManagement
             Find<Button>("Remove").Click += delegate { RemoveGame(); };
             Find<RadioButton>("ViewPlay").Checked += delegate { SetView(false); };
             Find<RadioButton>("ViewScreens").Checked += delegate { SetView(true); };
+            var en = Find<RadioButton>("LangEn"); var es = Find<RadioButton>("LangEs"); (Lang.Spanish ? es : en).IsChecked = true;
+            en.Checked += delegate { Speak("en"); }; es.Checked += delegate { Speak("es"); };
             map.Picked += Pick; map.Launch += Play;
             which.Click += delegate { if (extend && !screens) page.Extend(); else foreach (var d in map.Displays) new NumberOverlay(d, palette).Show(); };
 
@@ -219,11 +233,11 @@ namespace ScreenManagement
         {
             int n = map.Displays.Count; bool busy = stage != Stage.Idle, modes = screens && connected > 1;
             var ask = Find<TextBlock>("Ask");
-            ask.Text = screens ? "Solo veo una pantalla conectada" : n > 1 ? "Haz clic en la pantalla donde quieres jugar"
-                : extend ? "Hay otra pantalla conectada sin usar" : "Solo veo una pantalla. Conecta otra para elegir dónde jugar";
+            ask.Text = screens ? Lang.T("Only one display is connected", "Solo veo una pantalla conectada") : n > 1 ? Lang.T("Click the display you want to play on", "Haz clic en la pantalla donde quieres jugar")
+                : extend ? Lang.T("Another display is connected but not in use", "Hay otra pantalla conectada sin usar") : Lang.T("Only one display found. Connect another to choose where to play", "Solo veo una pantalla. Conecta otra para elegir dónde jugar");
             Seen(ask, !modes && !busy); Seen(Find<Border>("Modes"), modes);
             Seen(Find<Button>("AllOn"), modes && topology == Topology.Extend && n < connected);
-            which.Content = extend && !screens ? "Extender pantallas" : "¿Cuál es cuál?";
+            which.Content = extend && !screens ? Lang.T("Extend displays", "Extender pantallas") : Lang.T("Which is which?", "¿Cuál es cuál?");
             Seen(which, !busy && (n > 1 || (extend && !screens)));
         }
 
@@ -251,7 +265,7 @@ namespace ScreenManagement
             }
             var names = StringComparer.CurrentCultureIgnoreCase;
             tiles = (config.ByName ? all.OrderBy(t => t.Name, names) : all.OrderByDescending(t => t.LastPlayed).ThenBy(t => t.Name, names)).ToList();
-            search.Tag = tiles.Count > 1 ? "Buscar en " + tiles.Count + " juegos" : "Buscar juego";
+            HintSearch();
             filling = true; games.ItemsSource = tiles; filling = false;
             Filter(select); LoadCovers();
         }
@@ -271,9 +285,9 @@ namespace ScreenManagement
             if (none)
             {
                 bool nothing = tiles.Count == 0;
-                Find<TextBlock>("EmptyTitle").Text = nothing ? "No encontré juegos de Steam ni de Epic" : "Ningún juego se llama \u201C" + search.Text.Trim() + "\u201D";
-                Find<TextBlock>("EmptyText").Text = nothing ? "Arrastra aquí el .exe de un juego o su acceso directo, o búscalo en tu PC." : "Prueba con otra parte del nombre, o agrégalo si no es de Steam ni de Epic.";
-                Find<Button>("EmptyButton").Content = nothing ? "Agregar juego" : "Borrar búsqueda";
+                Find<TextBlock>("EmptyTitle").Text = nothing ? Lang.T("No Steam or Epic games found", "No encontré juegos de Steam ni de Epic") : Lang.T("No game is called \u201C", "Ningún juego se llama \u201C") + search.Text.Trim() + "\u201D";
+                Find<TextBlock>("EmptyText").Text = nothing ? Lang.T("Drag a game's .exe or its shortcut here, or browse for it on your PC.", "Arrastra aquí el .exe de un juego o su acceso directo, o búscalo en tu PC.") : Lang.T("Try another part of the name, or add it if it isn't from Steam or Epic.", "Prueba con otra parte del nombre, o agrégalo si no es de Steam ni de Epic.");
+                Find<Button>("EmptyButton").Content = nothing ? Lang.T("Add game", "Agregar juego") : Lang.T("Clear search", "Borrar búsqueda");
             }
             ShowGame();
         }
@@ -340,7 +354,7 @@ namespace ScreenManagement
 
         void Browse()
         {
-            var d = new OpenFileDialog { Title = "Elige el juego", Filter = "Juegos y accesos directos|*.exe;*.lnk", DereferenceLinks = false,
+            var d = new OpenFileDialog { Title = Lang.T("Choose the game", "Elige el juego"), Filter = Lang.T("Games and shortcuts|*.exe;*.lnk", "Juegos y accesos directos|*.exe;*.lnk"), DereferenceLinks = false,
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) };
             if (d.ShowDialog(this) == true) AddFile(d.FileName);
         }
@@ -349,21 +363,21 @@ namespace ScreenManagement
         {
             Game g = null;
             try { g = Library.FromFile(file); } catch (Exception) { }
-            if (g == null) { Toast("Eso no es un juego que pueda abrir. Usa el .exe o su acceso directo.", false); return; }
+            if (g == null) { Toast(Lang.T("That isn't a game I can open. Use the .exe or its shortcut.", "Eso no es un juego que pueda abrir. Usa el .exe o su acceso directo."), false); return; }
             SetView(false);
             var old = config.Manual.FirstOrDefault(x => x.Id == g.Id); bool isNew = old == null;
             if (isNew) config.Manual.Add(g);
             else if (file.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) { old.Args = g.Args; old.StartIn = g.StartIn; } // pudo cambiar
             Save();
             search.Text = ""; BuildTiles(g.Id);
-            Toast(isNew ? g.Name + " quedó en tu lista." : g.Name + " ya estaba en tu lista.", false);
+            Toast(isNew ? g.Name + Lang.T(" is now in your list.", " quedó en tu lista.") : g.Name + Lang.T(" was already in your list.", " ya estaba en tu lista."), false);
         }
 
         void RemoveGame()
         {
             var t = Current; if (t == null || t.Game.Source != "Manual") return;
             config.Manual.RemoveAll(x => x.Id == t.Game.Id); config.Prefs.Remove(t.Game.Id); Save();
-            BuildTiles(null); Toast("Quité " + t.Name + " de la lista. El juego sigue instalado.", false);
+            BuildTiles(null); Toast(Lang.T("Removed ", "Quité ") + t.Name + Lang.T(" from your list. The game is still installed.", " de la lista. El juego sigue instalado."), false);
         }
 
         // ---------- Juego elegido ----------
@@ -374,7 +388,7 @@ namespace ScreenManagement
         {
             if (screens) return;
             var t = Current; string id = t == null ? null : t.Game.Id;
-            title.Text = t != null ? t.Name : !scanned ? "Buscando tus juegos" : tiles.Count == 0 ? "Agrega un juego" : "Elige un juego"; FitTitle();
+            title.Text = t != null ? t.Name : !scanned ? Lang.T("Looking for your games", "Buscando tus juegos") : tiles.Count == 0 ? Lang.T("Add a game", "Agrega un juego") : Lang.T("Choose a game", "Elige un juego"); FitTitle();
             if (id != shownGame || id == null) { shownGame = id; SlideHeading(); }
             GamePrefs p = null; if (t != null) config.Prefs.TryGetValue(id, out p);
             only.IsChecked = p != null && p.MoveOnly;
@@ -415,14 +429,18 @@ namespace ScreenManagement
         static string About(Tile t)
         {
             if (t == null) return "";
-            string from = t.Game.Source == "Manual" ? "Agregado por ti" : t.Game.Source == "Epic" ? "Epic Games" : t.Game.Source;
+            string from = t.Game.Source == "Manual" ? Lang.T("Added by you", "Agregado por ti") : t.Game.Source == "Epic" ? "Epic Games" : t.Game.Source;
             if (t.LastPlayed <= 0) return from;
             var when = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(t.LastPlayed).ToLocalTime();
             int days = (DateTime.Today - when.Date).Days;
-            string ago = days <= 0 ? "hoy" : days == 1 ? "ayer" : days < 7 ? "hace " + days + " días"
-                : days < 14 ? "hace una semana" : days < 31 ? "hace " + days / 7 + " semanas" : days < 61 ? "hace un mes"
-                : days < 365 ? "hace " + days / 30 + " meses" : days < 730 ? "hace un año" : "hace " + days / 365 + " años";
-            return from + ", jugado " + ago;
+            string ago = days <= 0 ? Lang.T("today", "hoy") : days == 1 ? Lang.T("yesterday", "ayer") : days < 7 ? Ago(days, "day", "día", "días")
+                : days < 31 ? Ago(days / 7, "week", "semana", "semanas") : days < 365 ? Ago(days / 30, "month", "mes", "meses") : Ago(days / 365, "year", "año", "años");
+            return from + Lang.T(", played ", ", jugado ") + ago;
+        }
+
+        static string Ago(int n, string english, string one, string many)
+        {
+            return n > 1 ? Lang.T(n + " " + english + "s ago", "hace " + n + " " + many) : Lang.T("a " + english + " ago", "hace un" + (one == "semana" ? "a " : " ") + one);
         }
 
         void Paint(Palette p)
@@ -503,7 +521,7 @@ namespace ScreenManagement
 
         void Save()
         {
-            try { config.Save(); } catch (Exception e) { Toast("No pude guardar tus ajustes: " + e.Message, true); }
+            try { config.Save(); } catch (Exception e) { Toast(Lang.T("Couldn't save your settings: ", "No pude guardar tus ajustes: ") + e.Message, true); }
         }
 
         // ---------- Jugar ----------
@@ -513,15 +531,15 @@ namespace ScreenManagement
         void UpdatePlay()
         {
             var t = Current; var d = map.Selected; bool busy = stage != Stage.Idle, idle = !busy && !screens;
-            string where = d == null ? "" : d.Internal ? "el laptop" : d.Name.StartsWith("Pantalla ") ? "la pantalla " + d.Number : d.Name;
-            Find<TextBlock>("PlayText").Text = d == null ? "Jugar" : "Jugar en " + where;
+            string where = d == null ? "" : d.Internal ? Lang.T("the laptop", "el laptop") : d.Name == Lang.Display(d.Number) ? Lang.T("display ", "la pantalla ") + d.Number : d.Name;
+            Find<TextBlock>("PlayText").Text = d == null ? Lang.T("Play", "Jugar") : Lang.T("Play on ", "Jugar en ") + where;
             play.IsEnabled = t != null && d != null;
             Seen(play, idle); Seen(only, idle); Seen(stop, busy); Seen(Find<TextBlock>("Note"), busy && only.IsChecked != true);
-            stop.Content = stage == Stage.Playing ? "Terminar" : "Cancelar"; stop.IsEnabled = true;
+            stop.Content = stage == Stage.Playing ? Lang.T("Finish", "Terminar") : Lang.T("Cancel", "Cancelar"); stop.IsEnabled = true;
             Seen(Find<Button>("Remove"), idle && t != null && t.Game.Source == "Manual");
             Seen(Find<StackPanel>("PrimaryBox"), screens); if (!screens) Seen(Find<Button>("TurnOff"), false);
-            Find<StackPanel>("Views").IsEnabled = !busy;
-            if (!screens) meta.Text = stage == Stage.Opening ? "Abriendo en " + where + "\u2026" : stage == Stage.Playing ? "En juego en " + where : About(t);
+            Find<StackPanel>("Views").IsEnabled = Find<Border>("Langs").IsEnabled = !busy;
+            if (!screens) meta.Text = stage == Stage.Opening ? Lang.T("Opening on ", "Abriendo en ") + where + "\u2026" : stage == Stage.Playing ? Lang.T("Playing on ", "En juego en ") + where : About(t);
             var tools = Find<DockPanel>("Tools");
             tools.IsEnabled = games.IsEnabled = map.IsEnabled = !busy;
             Motion.To(tools, OpacityProperty, busy ? .3 : 1, 250); Motion.To(games, OpacityProperty, busy ? .3 : 1, 250);
@@ -569,13 +587,13 @@ namespace ScreenManagement
         void FillHints()
         {
             var bar = Find<WrapPanel>("Hints"); bar.Children.Clear(); int n = map.Displays.Count;
-            if (hotkey) Hint(bar, "pasa la ventana activa a otra pantalla", "Ctrl", "Alt", "M");
-            else if (hwnd != IntPtr.Zero) Hint(bar, "Otro programa ya usa Ctrl + Alt + M");
+            if (hotkey) Hint(bar, Lang.T("sends the active window to another display", "pasa la ventana activa a otra pantalla"), "Ctrl", "Alt", "M");
+            else if (hwnd != IntPtr.Zero) Hint(bar, Lang.T("Another program already uses Ctrl + Alt + M", "Otro programa ya usa Ctrl + Alt + M"));
             if (stage != Stage.Idle) return;
-            if (screens && n > 1) { Hint(bar, "Arrastra una pantalla para acomodarla"); Hint(bar, "la mueve de lado", "Mayús", "Flechas"); }
-            if (!screens) Hint(bar, "jugar", "Enter");
-            if (n > 1) Hint(bar, "elegir pantalla", "Ctrl", n == 2 ? "1 o 2" : "1 a " + Math.Min(n, 9));
-            if (!screens) Hint(bar, "Escribe para buscar un juego");
+            if (screens && n > 1) { Hint(bar, Lang.T("Drag a display to arrange it", "Arrastra una pantalla para acomodarla")); Hint(bar, Lang.T("move it", "la mueve de lado"), Lang.T("Shift", "Mayús"), Lang.T("Arrows", "Flechas")); }
+            if (!screens) Hint(bar, Lang.T("play", "jugar"), "Enter");
+            if (n > 1) Hint(bar, Lang.T("choose display", "elegir pantalla"), "Ctrl", n == 2 ? Lang.T("1 or 2", "1 o 2") : Lang.T("1 to ", "1 a ") + Math.Min(n, 9));
+            if (!screens) Hint(bar, Lang.T("Type to search for a game", "Escribe para buscar un juego"));
         }
 
         static void Hint(Panel bar, string text, params string[] keys)

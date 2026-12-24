@@ -1,61 +1,65 @@
 # Screen Management
 
-App de Windows 10 y 11 que abre los juegos en la pantalla elegida y maneja los monitores conectados. C# y WPF sobre .NET Framework 4.8, en un solo `.exe`.
+Windows 10 and 11 app that opens games on the chosen display and manages the connected monitors. C# and WPF on .NET Framework 4.8, in a single `.exe`. The interface is in English and Spanish.
 
-Quien la usa puede no ser técnico: explícale los cambios en español sencillo y pruébalos tú antes de darlos por hechos.
+People who use it may not be technical: explain changes in plain words, in their language, and try them yourself before calling them done.
 
-## Archivos
+## Files
 
-| Quieres cambiar | Archivo |
+| To change | File |
 | --- | --- |
-| Distribución, tamaños, letras, botones y sus estilos | `src/ui.xaml` |
-| Lo que hace cada botón, los atajos y los avisos | `src/MainWindow.cs` |
-| El panel para manejar las pantallas | `src/ScreensPage.cs` |
-| El dibujo de las pantallas y su animación | `src/ScreenMap.cs` |
-| Los colores, que salen del arte de cada juego | `src/Palette.cs` |
-| Las portadas, los fondos y los iconos | `src/Art.cs` |
-| El icono de la app | `src/icono.ico` |
-| De dónde salen los juegos y qué se guarda | `src/Games.cs` |
-| Abrir el juego, vigilarlo y devolver la pantalla | `src/Session.cs` |
-| Mover ventanas y reconocer programas | `src/Windows.cs` |
-| Detectar las pantallas y cambiar la principal mientras juegas | `src/Displays.cs` |
-| Girar, resolución, Hz, extender y duplicar | `src/Monitors.cs` |
-| Tamaño del texto, brillo y HDR | `src/Extras.cs` |
-| Dónde cae una pantalla al arrastrarla o girarla | `src/Layout.cs` |
-| La cuenta regresiva que deshace un cambio | `src/Trial.cs` |
-| El arranque, la versión y el rescate si algo falla | `src/Program.cs` |
-| Las pruebas | `tests/` |
-| Las imágenes del README | `tests/TestsImagenes.cs` |
+| Layout, sizes, fonts, buttons and their styles | `src/ui.xaml` |
+| The fixed texts, in both languages, and the language switch | `src/Lang.cs` |
+| What each button does, shortcuts and messages | `src/MainWindow.cs` |
+| The panel that manages the displays | `src/ScreensPage.cs` |
+| The drawing of the displays and its animation | `src/ScreenMap.cs` |
+| The colors, taken from each game's art | `src/Palette.cs` |
+| Covers, backgrounds and icons | `src/Art.cs` |
+| The app icon | `src/icono.ico` |
+| Where games come from and what is saved | `src/Games.cs` |
+| Opening the game, watching it and restoring the display | `src/Session.cs` |
+| Moving windows and recognizing programs | `src/Windows.cs` |
+| Detecting displays and changing the main one while playing | `src/Displays.cs` |
+| Rotation, resolution, refresh rate, extend and duplicate | `src/Monitors.cs` |
+| Text size, brightness and HDR | `src/Extras.cs` |
+| Where a display lands when dragged or rotated | `src/Layout.cs` |
+| The countdown that undoes a change | `src/Trial.cs` |
+| Startup, version and rescue if something fails | `src/Program.cs` |
+| The tests | `tests/` |
+| The README images | `tests/TestsImagenes.cs` |
 
-Los ajustes de cada persona están en `%APPDATA%\ScreenManagement`. Si la app se usaba cuando se llamaba PantallaGamer, los pasa sola la primera vez.
+Each person's settings are in `%APPDATA%\ScreenManagement`. If they used the app when it was called PantallaGamer, it moves them the first time.
 
-## Reglas
+## Rules
 
-- Solo C# 5: es lo que entiende el compilador que trae Windows. Nada de `$"..."`, `?.`, `nameof` ni `=>` en propiedades.
-- Sin dependencias. Todo lo que haya en `src` se compila: no dejes copias ahí.
-- Los `.cmd`, solo con ASCII y con fin de línea CRLF.
-- Nadie puede quedarse sin imagen. Lo que pueda apagarla pasa por `Trial`, y si la app falla, `Program.Rescue` deja las pantallas como estaban.
-- La app no se conecta a internet. El README lo promete.
-- Nunca pongas en `docs` una captura de verdad: muestra la biblioteca de alguien y arte con derechos de autor.
+- Every text a person sees needs both languages. In code: `Lang.T("English", "Español")`. In `ui.xaml`: `{DynamicResource L.Key}`, with the key in the table in `Lang.cs`. Never keep one in a `const` or `static` field: it would not change with the language.
+- C# 5 only: it's what the compiler in Windows understands. No `$"..."`, `?.`, `nameof` or `=>` properties.
+- No dependencies. Everything in `src` gets compiled: don't leave copies there.
+- `.cmd` files: ASCII only, with CRLF line endings.
+- Nobody may be left without a picture. Anything that could cause it goes through `Trial`, and if the app fails, `Program.Rescue` leaves the displays as they were.
+- The app never connects to the internet. The README promises it.
+- Never put a real screenshot in `docs`: it shows someone's library and copyrighted art.
+- README, guides and forms are in English, with one short Spanish section in the README. Code comments and test messages are in Spanish; follow the file you're in.
 
-## Compilar y probar
-
-```powershell
-.\compilar.cmd /q
-.\probar.cmd /q
-```
-
-- `probar.cmd` corre todo en paralelo, cerca de un minuto, sobre monitores simulados. A Windows solo se le pregunta, nunca se le aplica nada. El detalle y las fotos de cada caso quedan en `pruebas`, que no se sube.
-- `probar.cmd imagenes /q` vuelve a hacer las imágenes del README con juegos inventados. Míralas si cambiaste el aspecto.
-- GitHub compila y prueba cada cambio con `.github/workflows/pruebas.yml`. Ahí se salta lo que necesita un monitor de verdad (`gestor windows`), así que corre `probar.cmd` en un PC antes de publicar.
-
-## Publicar una versión
-
-1. Sube `AssemblyVersion` en `src/Program.cs`, compila y prueba.
-2. Con los cambios ya en `main`, publica con ese número:
+## Build and test
 
 ```powershell
-gh release create v2.0.1 ScreenManagement.exe --title "Screen Management 2.0.1" --notes "Qué cambió"
+.\build.cmd /q
+.\test.cmd /q
 ```
 
-El archivo tiene que llamarse `ScreenManagement.exe`, porque el enlace del README busca ese nombre.
+- `test.cmd` runs everything in parallel, in about a minute, on simulated monitors. It only asks Windows things and never applies anything. Details and pictures of each case go to `pruebas`, which is not committed.
+- The tests look for the Spanish texts. `interfaz idiomas` checks the switch, that nothing stays in Spanish and that the English fits.
+- `test.cmd images /q` redraws the README images, in English and with made-up games. Look at them if you changed the design.
+- GitHub builds and tests every change with `.github/workflows/tests.yml`. It skips what needs a real monitor (`gestor windows`), so run `test.cmd` on a PC before publishing.
+
+## Publish a version
+
+1. Raise `AssemblyVersion` in `src/Program.cs`, build and test.
+2. With the changes already on `main`, publish with that number:
+
+```powershell
+gh release create v2.1.1 ScreenManagement.exe --title "Screen Management 2.1.1" --notes "What changed"
+```
+
+The file must be called `ScreenManagement.exe`, because the README link looks for that name.

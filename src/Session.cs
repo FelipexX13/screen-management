@@ -47,7 +47,7 @@ namespace ScreenManagement
         {
             return Displays.Override != null && ScreenEngine.Now is WindowsScreens ? Simulated : ScreenEngine.Now.Restore(null);
         }
-        const string Simulated = "Las pantallas son simuladas.";
+        static string Simulated { get { return Lang.T("The displays are simulated.", "Las pantallas son simuladas."); } }
 
         // La que era principal y, en la segunda línea, la que puso la partida.
         static string PendingFile { get { return Path.Combine(Config.Dir, "pantalla-original.txt"); } }
@@ -117,7 +117,7 @@ namespace ScreenManagement
         {
             string end, name = null;
             try { RestorePending(); end = Play(); } // antes, por si quedó pendiente la de otra partida
-            catch (Exception e) { end = Fail("Algo falló: " + e.Message); }
+            catch (Exception e) { end = Fail(Lang.T("Something went wrong: ", "Algo falló: ") + e.Message); }
             try
             {
                 bool ok; int waits = 0, last = 0;
@@ -125,21 +125,21 @@ namespace ScreenManagement
                 {
                     // Con el PC bloqueado o un aviso de administrador no se puede: se insiste hasta que
                     // Windows deje, o hasta que la persona dé en Terminar.
-                    if (!stop.WaitOne(2000)) { if (++waits == 3) Say("Windows aún no me deja devolver tu pantalla principal. Sigo intentando."); }
+                    if (!stop.WaitOne(2000)) { if (++waits == 3) Say(Lang.T("Windows still won't let me restore your main display. I'll keep trying.", "Windows aún no me deja devolver tu pantalla principal. Sigo intentando.")); }
                     else if (++last == 4) break;
                     else Thread.Sleep(500);
                 }
-                if (!ok) end += Fail(" No pude devolver la pantalla principal; cámbiala en Configuración > Pantalla.");
-                else if (name != null) end += " Tu pantalla principal vuelve a ser " + name + ".";
+                if (!ok) end += Fail(Lang.T(" Couldn't restore the main display; change it in Settings > System > Display.", " No pude devolver la pantalla principal; cámbiala en Configuración > Pantalla."));
+                else if (name != null) end += Lang.T(" Your main display is again ", " Tu pantalla principal vuelve a ser ") + name + ".";
             }
-            catch (Exception e) { end += Fail(" No pude devolver la pantalla principal: " + e.Message); }
+            catch (Exception e) { end += Fail(Lang.T(" Couldn't restore the main display: ", " No pude devolver la pantalla principal: ") + e.Message); }
             var h = Finished; if (h != null) h(end, problem);
         }
 
         string Play()
         {
             var target = Displays.GetAll().FirstOrDefault(d => d.Id == displayId);
-            if (target == null) return Fail("Esa pantalla ya no está conectada.");
+            if (target == null) return Fail(Lang.T("That display is no longer connected.", "Esa pantalla ya no está conectada."));
 
             string folder = Win.RealPath(game.Folder); bool useFolder = Library.FolderIsSpecific(folder);
             string prefix = useFolder ? folder.TrimEnd('\\') + "\\" : null;
@@ -157,9 +157,9 @@ namespace ScreenManagement
                     if (error != null)
                     {
                         if (left.Length > 0) { File.WriteAllLines(PendingFile, left); changed = false; }
-                        Say(error + " Intentaré mover la ventana.");
+                        Say(error + Lang.T(" I'll try moving the window.", " Intentaré mover la ventana."));
                     }
-                    if (stop.WaitOne(1500)) return "Cancelado.";
+                    if (stop.WaitOne(1500)) return Lang.T("Canceled.", "Cancelado.");
                 }
             }
 
@@ -177,7 +177,7 @@ namespace ScreenManagement
                 started = Process.Start(si);
                 if (started != null && game.Source == "Manual") root = started.Id;
             }
-            catch (Win32Exception e) { return Fail("No se pudo abrir " + game.Name + ": " + e.Message); }
+            catch (Win32Exception e) { return Fail(Lang.T("Couldn't open ", "No se pudo abrir ") + game.Name + ": " + e.Message); }
 
             var tracked = new HashSet<int>();
             if (root != 0) tracked.Add(root);
@@ -233,20 +233,20 @@ namespace ScreenManagement
 
                 if (!sawProcess)
                 {
-                    if ((now - begin).TotalSeconds > StartTimeout) return Fail(game.Name + " no llegó a abrir.");
+                    if ((now - begin).TotalSeconds > StartTimeout) return Fail(game.Name + Lang.T(" never opened.", " no llegó a abrir."));
                 }
                 else if (opened)
                 {
-                    if ((now - lastProcess).TotalSeconds > GraceClosed || (now - lastWindow).TotalSeconds > GraceHidden) return "Cerraste " + game.Name + ".";
+                    if ((now - lastProcess).TotalSeconds > GraceClosed || (now - lastWindow).TotalSeconds > GraceHidden) return Lang.T("You closed ", "Cerraste ") + game.Name + ".";
                 }
                 else
                 {
                     // Puede ser un lanzador que cerró para que otro abra el juego: se le da más tiempo.
                     double grace = root != 0 && Crashed(started) ? GraceClosed : GraceNoWindow;
-                    if ((now - lastProcess).TotalSeconds > grace) return Fail(game.Name + " se cerró antes de abrirse.");
+                    if ((now - lastProcess).TotalSeconds > grace) return Fail(game.Name + Lang.T(" closed before it opened.", " se cerró antes de abrirse."));
                 }
             }
-            return "Listo.";
+            return Lang.T("Done.", "Listo.");
         }
 
         // Los códigos por debajo de -1 son errores de Windows: falta una DLL, un fallo de memoria...

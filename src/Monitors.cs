@@ -135,7 +135,7 @@ namespace ScreenManagement
                 case 4: return "DVI";
                 case 5: return "HDMI";
                 case 10: return "DisplayPort"; // también USB-C a monitor: por dentro es DisplayPort
-                case 15: return "inalámbrica";
+                case 15: return Lang.T("wireless", "inalámbrica");
                 case 16: return "USB";         // adaptadores y bases DisplayLink
                 case 18: return "USB-C";
             }
@@ -170,7 +170,7 @@ namespace ScreenManagement
 
         public override string Apply(List<ScreenPlan> all)
         {
-            if (all == null || all.Count == 0) return "Tiene que quedar al menos una pantalla encendida.";
+            if (all == null || all.Count == 0) return Lang.T("At least one display has to stay on.", "Tiene que quedar al menos una pantalla encendida.");
             return Safely(delegate
             {
                 var had = new Dictionary<string, ScreenMode>(); // el modo que conservan las que no lo cambian
@@ -192,7 +192,7 @@ namespace ScreenManagement
             return Safely(delegate
             {
                 if (t == Topology.Only) return Alone(only);
-                if (Connected < 2) return "Solo hay una pantalla conectada.";
+                if (Connected < 2) return Lang.T("Only one display is connected.", "Solo hay una pantalla conectada.");
                 return Is(t) ? null : t == Topology.Clone ? Mirror() : LightAll();
             });
         }
@@ -203,7 +203,7 @@ namespace ScreenManagement
             {
                 var s = Setup.Active(); if (s == null) return Unread;
                 int r = s.Send(Displays.Store);
-                if (r != 0) return Explain(r, "El cambio está puesto, pero Windows no lo guardó: al reiniciar volverá a como estaba.");
+                if (r != 0) return Explain(r, Lang.T("The change is applied, but Windows didn't save it: it will go back after a restart.", "El cambio está puesto, pero Windows no lo guardó: al reiniciar volverá a como estaba."));
                 noted = false; return null;
             }
         }
@@ -221,10 +221,10 @@ namespace ScreenManagement
                 if (r != 0) // no hay a qué volver, o ese monitor ya no está: lo guardado para los que hay
                 {
                     var saved = Setup.Stored();
-                    if (saved == null) return "Windows no tiene guardado cómo iban estas pantallas, así que no toqué nada. Acomódalas en Configuración > Pantalla.";
+                    if (saved == null) return Lang.T("Windows has no saved layout for these displays, so I didn't touch anything. Arrange them in Settings > System > Display.", "Windows no tiene guardado cómo iban estas pantallas, así que no toqué nada. Acomódalas en Configuración > Pantalla.");
                     r = saved.Same(Setup.Active()) ? 0 : Displays.Set(null, null, Displays.Saved);
                 }
-                if (r != 0) return Explain(r, "No pude devolver las pantallas a como estaban. Cámbialas en Configuración > Pantalla o reinicia el PC.");
+                if (r != 0) return Explain(r, Lang.T("Couldn't put the displays back to how they were. Change them in Settings > System > Display or restart the PC.", "No pude devolver las pantallas a como estaban. Cámbialas en Configuración > Pantalla o reinicia el PC."));
                 noted = false; return null;
             }
         }
@@ -235,7 +235,7 @@ namespace ScreenManagement
             lock (gate)
             {
                 var before = Setup.Active(); Displays.Touched = false; string error;
-                try { error = work(); } catch (Exception e) { error = "Algo falló al cambiar las pantallas: " + e.Message; }
+                try { error = work(); } catch (Exception e) { error = Lang.T("Something went wrong while changing the displays: ", "Algo falló al cambiar las pantallas: ") + e.Message; }
                 if (error == null || !Displays.Touched) return error;
                 string worse = Restore(before);
                 return worse == null ? error : error + " " + worse;
@@ -259,7 +259,7 @@ namespace ScreenManagement
                     int s = now.Source(i); if (s < 0 || !keep.Add(i)) continue;
                     int x = p.At.X - zero.X, y = p.At.Y - zero.Y;
                     if (now.Modes[s].x != x || now.Modes[s].y != y) { next.Modes[s].x = x; next.Modes[s].y = y; place = true; }
-                    if (now.Paths[i].rotation != rotation) { next.Paths[i].rotation = rotation; look = true; denied = Name(p.Id) + " no se deja girar así."; }
+                    if (now.Paths[i].rotation != rotation) { next.Paths[i].rotation = rotation; look = true; denied = Name(p.Id) + Lang.T(" can't be rotated that way.", " no se deja girar así."); }
                     if (resize) { next.SetMode(i, want.Width, want.Height, num, den); look = true; denied = null; }
                 }
             }
@@ -275,14 +275,14 @@ namespace ScreenManagement
         {
             foreach (var p in all)
             {
-                Displays.DevMode now; string device; if (!Look(p.Id, out device, out now)) return "Una de tus pantallas se apagó con ese cambio.";
-                if (now.turn != Quarter(p.Turn)) return Name(p.Id) + " no se deja girar así.";
+                Displays.DevMode now; string device; if (!Look(p.Id, out device, out now)) return Lang.T("One of your displays turned off with that change.", "Una de tus pantallas se apagó con ese cambio.");
+                if (now.turn != Quarter(p.Turn)) return Name(p.Id) + Lang.T(" can't be rotated that way.", " no se deja girar así.");
                 var m = Flat(now); var want = p.Mode ?? had[p.Id]; string size = want.Width + " × " + want.Height;
-                if (!m.SameSize(want)) return Name(p.Id) + (p.Mode != null ? " no acepta " + size + "." : " no puede seguir en " + size + " con ese cambio.");
+                if (!m.SameSize(want)) return Name(p.Id) + (p.Mode != null ? Lang.T(" doesn't accept ", " no acepta ") + size + "." : Lang.T(" can't stay at ", " no puede seguir en ") + size + Lang.T(" with that change.", " con ese cambio."));
                 if (p.Mode != null && Math.Abs(m.Hz - want.Hz) > 1) // 59,94 Hz sale como 59 o como 60
-                    return Name(p.Id) + " se queda en " + m.Hz + " Hz aunque pidas " + want.Hz + ". Suele ser por el cable o por la resolución.";
+                    return Name(p.Id) + Lang.T(" stays at ", " se queda en ") + m.Hz + Lang.T(" Hz even if you ask for ", " Hz aunque pidas ") + want.Hz + Lang.T(". It's usually the cable or the resolution.", ". Suele ser por el cable o por la resolución.");
                 if (p.Mode == null && m.Hz < want.Hz - 1)
-                    return Name(p.Id) + " bajaría de " + want.Hz + " a " + m.Hz + " Hz con ese cambio: tu gráfica no da para todo a la vez. Baja la resolución o los Hz de otra pantalla.";
+                    return Name(p.Id) + Lang.T(" would drop from ", " bajaría de ") + want.Hz + " a " + m.Hz + Lang.T(" Hz with that change: your graphics card can't drive everything at once. Lower the resolution or refresh rate of another display.", " Hz con ese cambio: tu gráfica no da para todo a la vez. Baja la resolución o los Hz de otra pantalla.");
                 if (places && (now.x != p.At.X - zero.X || now.y != p.At.Y - zero.Y)) return Apart;
             }
             return Displays.GetAll().Count == all.Count ? null : NotOff;
@@ -316,7 +316,7 @@ namespace ScreenManagement
         {
             var all = Setup.Everything(); if (all == null) return Unread;
             int before = Displays.GetAll().Count;
-            string error = Try(Topology.Extend, "Windows no pudo encender todas las pantallas a la vez. Revisa los cables, o baja la resolución o los Hz de alguna: la gráfica tiene un límite.",
+            string error = Try(Topology.Extend, Lang.T("Windows couldn't turn on all the displays at once. Check the cables, or lower the resolution or refresh rate of one: the graphics card has a limit.", "Windows no pudo encender todas las pantallas a la vez. Revisa los cables, o baja la resolución o los Hz de alguna: la gráfica tiene un límite."),
                 // Si alguna vez estuvieron todas encendidas, Windows recuerda cómo: vuelven a su sitio y con sus Hz.
                 () => Noted(all.Lit(false, false).SendRemembered()),
                 // Si no, las que ya van aparte se quedan igual y Windows ubica las otras.
@@ -330,7 +330,7 @@ namespace ScreenManagement
         string Mirror()
         {
             var all = Setup.Everything(); if (all == null) return Unread;
-            return Try(Topology.Clone, "Windows no puede duplicar estas pantallas. Pasa cuando cada una va por una gráfica distinta o no tienen una resolución en común. Usa Extender.",
+            return Try(Topology.Clone, Lang.T("Windows can't duplicate these displays. It happens when they use different graphics cards or share no resolution. Use Extend.", "Windows no puede duplicar estas pantallas. Pasa cuando cada una va por una gráfica distinta o no tienen una resolución en común. Usa Extender."),
                 () => all.Lit(true, false).Send(0),
                 () => Noted(Displays.Set(null, null, 0x2))); // Windows + P, Duplicar
         }
@@ -343,7 +343,7 @@ namespace ScreenManagement
                 return Apply(new List<ScreenPlan> { new ScreenPlan { Id = id, Turn = (int)(now.Paths[mine[0]].rotation - 1) * 90 } });
             var all = Setup.Everything(); if (all == null) return Unread;
             string name; var one = all.Lit(false, false); int i = Array.FindIndex(one.Paths, p => Displays.IdOf(p, out name) == id);
-            if (i < 0) return "Esa pantalla ya no está conectada.";
+            if (i < 0) return Lang.T("That display is no longer connected.", "Esa pantalla ya no está conectada.");
             one.Keep(new[] { i }); int r = one.Send(0);
             return r != 0 ? Explain(r, NotOff) : Settled(delegate
             {
@@ -388,21 +388,21 @@ namespace ScreenManagement
         static string Name(string id)
         {
             var all = Displays.GetAll(); var d = all.FirstOrDefault(x => x.Id == id);
-            if (d == null) return "Esa pantalla";
-            if (d.Internal) return "La pantalla del laptop";
-            return all.Count(x => x.Name == d.Name) > 1 ? d.Name + " (pantalla " + d.Number + ")" : d.Name;
+            if (d == null) return Lang.T("That display", "Esa pantalla");
+            if (d.Internal) return Lang.T("The laptop display", "La pantalla del laptop");
+            return all.Count(x => x.Name == d.Name) > 1 ? d.Name + Lang.T(" (display ", " (pantalla ") + d.Number + ")" : d.Name;
         }
 
-        internal const string Unread = "No pude leer tus pantallas. Vuelve a intentarlo en un momento.";
-        const string Gone = "Esa pantalla está apagada o ya no está conectada.",
-            Apart = "Windows no dejó acomodar así las pantallas. Ponlas pegadas, sin huecos entre ellas.",
-            NotOff = "Windows no pudo apagar las demás pantallas. Prueba con Windows + P.";
+        internal static string Unread { get { return Lang.T("Couldn't read your displays. Try again in a moment.", "No pude leer tus pantallas. Vuelve a intentarlo en un momento."); } }
+        static string Gone { get { return Lang.T("That display is off or no longer connected.", "Esa pantalla está apagada o ya no está conectada."); } }
+        static string Apart { get { return Lang.T("Windows didn't allow that arrangement. Keep the displays touching, with no gaps.", "Windows no dejó acomodar así las pantallas. Ponlas pegadas, sin huecos entre ellas."); } }
+        static string NotOff { get { return Lang.T("Windows couldn't turn off the other displays. Try Windows + P.", "Windows no pudo apagar las demás pantallas. Prueba con Windows + P."); } }
 
         internal static string Explain(int r, string denied = null)
         {
-            if (r == 5) return "Windows no deja cambiar las pantallas mientras el PC está bloqueado o hay un aviso de administrador abierto. Es pasajero: vuelve a intentarlo en un momento.";
-            if (r == 50) return "El controlador de tu gráfica no permite este cambio. Actualízalo desde la página de NVIDIA, AMD o Intel.";
-            return (denied ?? "Tu gráfica no acepta esa combinación. Prueba con menos Hz o con una resolución más baja.")
+            if (r == 5) return Lang.T("Windows doesn't allow changing displays while the PC is locked or an administrator prompt is open. It's temporary: try again in a moment.", "Windows no deja cambiar las pantallas mientras el PC está bloqueado o hay un aviso de administrador abierto. Es pasajero: vuelve a intentarlo en un momento.");
+            if (r == 50) return Lang.T("Your graphics driver doesn't allow this change. Update it from the NVIDIA, AMD or Intel website.", "El controlador de tu gráfica no permite este cambio. Actualízalo desde la página de NVIDIA, AMD o Intel.");
+            return (denied ?? Lang.T("Your graphics card doesn't accept that combination. Try a lower refresh rate or resolution.", "Tu gráfica no acepta esa combinación. Prueba con menos Hz o con una resolución más baja."))
                 + (r == 31 || r == 1610 ? "" : " (error " + r + ")"); // esos dos solo dicen que no se puede
         }
 

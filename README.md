@@ -1,141 +1,147 @@
 <div align="center">
 
-<img src="docs/icono.png" width="88" alt="">
+<img src="docs/icon.png" width="88" alt="">
 
 # Screen Management
 
-**Abre tus juegos en la pantalla que elijas y maneja todos tus monitores desde un solo lugar.**
+**Open your games on the display you choose and manage all your monitors from one place.**
 
-[![Descargar para Windows](https://img.shields.io/badge/Descargar_para_Windows-E8833A?style=for-the-badge)](../../releases/latest/download/ScreenManagement.exe)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-E8833A?style=for-the-badge)](../../releases/latest/download/ScreenManagement.exe)
 
-[![Última versión](https://img.shields.io/github/v/release/FelipexX13/screen-management?label=versi%C3%B3n&color=5B8DEF)](../../releases/latest)
-[![Pruebas](https://img.shields.io/github/actions/workflow/status/FelipexX13/screen-management/pruebas.yml?branch=main&label=pruebas)](../../actions/workflows/pruebas.yml)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-5B8DEF)](LICENSE)
+[![Latest version](https://img.shields.io/github/v/release/FelipexX13/screen-management?label=version&color=5B8DEF)](../../releases/latest)
+[![Tests](https://img.shields.io/github/actions/workflow/status/FelipexX13/screen-management/tests.yml?branch=main&label=tests)](../../actions/workflows/tests.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-5B8DEF)](LICENSE)
 
-[Empezar](#empezar) · [Pantallas](#manejar-tus-pantallas) · [Preguntas](#preguntas) · [English](#english)
+[Get started](#get-started) · [Displays](#manage-your-displays) · [FAQ](#faq) · [Español](#español)
 
-<img src="docs/jugar.png" width="820" alt="La sección Jugar: un juego elegido, el dibujo de tres pantallas con la LG seleccionada, el botón Jugar en LG ULTRAGEAR y la cuadrícula de juegos.">
+<img src="docs/play.png" width="820" alt="The Play section: a selected game, a drawing of three displays with the LG selected, the Play on LG ULTRAGEAR button and the game grid.">
 
 </div>
 
-## Qué hace
+## What it does
 
-- **Cada juego en su pantalla.** Haces clic en la pantalla, le das a **Jugar** y la app recuerda cuál usaste.
-- **Tus juegos salen solos.** Encuentra los de Steam y Epic; los demás los agregas arrastrando el `.exe` o su acceso directo.
-- **Todos tus monitores a la mano.** Orientación, resolución, Hz, tamaño de letras, brillo, HDR y cómo están acomodados.
-- **Sin miedo a quedarte sin imagen.** Si un cambio no se ve bien, se deshace solo en 15 segundos.
-- **Nada que instalar.** Es un solo `.exe` que no se conecta a internet.
+- **Each game on its own display.** Click a display, press **Play**, and the app remembers your choice.
+- **Your games show up on their own.** It finds the ones from Steam and Epic; add the rest by dragging in the `.exe` or its shortcut.
+- **All your monitors at hand.** Orientation, resolution, refresh rate, text size, brightness, HDR and how they are arranged.
+- **No fear of a black screen.** If a change doesn't look right, it undoes itself in 15 seconds.
+- **English and Spanish.** It starts in the language of your Windows; switch with **EN / ES** at the top (version 2.1 and later).
+- **Nothing to install.** It's a single `.exe` that never connects to the internet.
 
-## Empezar
+## Get started
 
-Hace falta Windows 10 u 11.
+You need Windows 10 or 11.
 
-1. **[Descarga ScreenManagement.exe](../../releases/latest/download/ScreenManagement.exe)** y ábrelo. Si sale "Windows protegió su PC", dale a **Más información** y a **Ejecutar de todas formas**: [por qué pasa](#preguntas).
-2. Conecta tus pantallas. Si Windows las tiene duplicadas, la app te ofrece extenderlas.
-3. Elige un juego, haz clic en la pantalla donde lo quieres y dale a **Jugar**.
+1. **[Download ScreenManagement.exe](../../releases/latest/download/ScreenManagement.exe)** and open it. If you see "Windows protected your PC", choose **More info** and then **Run anyway**: [here's why](#faq).
+2. Connect your displays. If Windows is duplicating them, the app offers to extend them.
+3. Choose a game, click the display you want it on and press **Play**.
 
-### Atajos
+### Shortcuts
 
-| Para | Haz esto |
+| To | Do this |
 | --- | --- |
-| Pasar la ventana activa a la siguiente pantalla | `Ctrl + Alt + M`, aunque el juego ya esté abierto |
-| Buscar un juego | Escribe su nombre en cualquier momento |
-| Jugar | `Enter`, o doble clic en la portada |
-| Jugar en una pantalla de una vez | Doble clic en esa pantalla |
-| Elegir pantalla con el teclado | `Ctrl + 1`, `Ctrl + 2`, `Ctrl + 3` |
-| Saber qué número es cada pantalla | **¿Cuál es cuál?** |
+| Send the active window to the next display | `Ctrl + Alt + M`, even with the game already open |
+| Search for a game | Type its name at any time |
+| Play | `Enter`, or double-click the cover |
+| Play on a display right away | Double-click that display |
+| Choose a display with the keyboard | `Ctrl + 1`, `Ctrl + 2`, `Ctrl + 3` |
+| See each display's number | **Which is which?** |
 
-`Ctrl + Alt + M` funciona mientras la app esté abierta o minimizada.
+`Ctrl + Alt + M` works while the app is open or minimized.
 
-## Manejar tus pantallas
+## Manage your displays
 
 <div align="center">
-<img src="docs/pantallas.png" width="820" alt="La sección Pantallas, con tres monitores y los ajustes de orientación, resolución, Hz, tamaño de letras, brillo y HDR.">
+<img src="docs/displays.png" width="820" alt="The Displays section, with three monitors and the settings for orientation, resolution, refresh rate, text size, brightness and HDR.">
 </div>
 
-En **Pantallas** haces clic en una y puedes:
+In **Displays**, click one and you can:
 
-- Cambiar su orientación, resolución, Hz, tamaño de letras y ventanas, brillo y HDR.
-- **Hacerla principal**, o **apagarla** si no la usas. **Encender todas** trae de vuelta las apagadas.
-- Arrastrarla en el dibujo, o moverla con `Mayús` y las flechas, para acomodarla como la tienes en la mesa.
-- Elegir cómo se usan juntas: **Extender**, **Duplicar** o **Solo esta**.
+- Change its orientation, resolution, refresh rate, text and window size, brightness and HDR.
+- **Make it main**, or **turn it off** if you don't use it. **Turn all on** brings back the ones that are off.
+- Drag it in the drawing, or move it with `Shift` and the arrows, to match your desk.
+- Choose how they work together: **Extend**, **Duplicate** or **Only this one**.
 
-Girar, duplicar, apagar o cambiar la resolución o los Hz puede dejarte sin imagen. Por eso la app pregunta "¿Se ve bien?" y, si no respondes en 15 segundos, lo deshace sola. Lo demás se aplica de una vez, y todo queda guardado en Windows. Mientras juegas desde la app, esta sección no se puede usar.
+Rotating, duplicating, turning off, or changing the resolution or refresh rate can leave you without a picture. That's why the app asks "Does it look right?" and undoes the change if you don't answer in 15 seconds. Everything else applies right away, and it's all saved in Windows. This section is unavailable while you play from the app.
 
-## Preguntas
+## FAQ
 
 <details>
-<summary><b>¿Por qué Windows me avisa al abrirla?</b></summary>
+<summary><b>Why does Windows warn me when I open it?</b></summary>
 
-Porque el programa no tiene firma digital, que se paga, y Windows desconfía de lo que no conoce. El código está completo aquí: si prefieres, lo lees y [creas el `.exe` tú mismo](#cambiarla) con un doble clic.
+Because the program has no digital signature, which costs money, and Windows distrusts what it doesn't know. All the code is here: if you prefer, read it and [build the `.exe` yourself](#change-it) with a double-click.
 
-Si Windows 11 la bloquea y no hay cómo abrirla, ese PC tiene activo el Control inteligente de aplicaciones, que no admite programas sin firma ni excepciones.
+If Windows 11 blocks it and there is no way to open it, that PC has Smart App Control turned on, which allows neither unsigned programs nor exceptions.
 </details>
 
 <details>
-<summary><b>El juego se abre en otra pantalla</b></summary>
+<summary><b>The game opens on another display</b></summary>
 
-Algunos juegos guardan su propio monitor. Cámbialo una vez en sus opciones de video.
+Some games remember their own monitor. Change it once in the game's video settings.
 </details>
 
 <details>
-<summary><b>La ventana del juego no se puede mover</b></summary>
+<summary><b>The game's window can't be moved</b></summary>
 
-Si el juego corre como administrador, abre la app también como administrador.
+If the game runs as administrator, open the app as administrator too.
 </details>
 
 <details>
-<summary><b>La pantalla principal no vuelve al cerrar el juego</b></summary>
+<summary><b>The main display doesn't come back after closing the game</b></summary>
 
-Algunos launchers siguen abiertos al salir del juego. Abre la app y dale a **Terminar**.
+Some launchers stay open after you leave the game. Open the app and press **Finish**.
 </details>
 
 <details>
-<summary><b>No deja cambiar el brillo de un monitor</b></summary>
+<summary><b>I can't change a monitor's brightness</b></summary>
 
-Activa DDC/CI en el menú del propio monitor, el de los botones. Algunos no lo traen.
+Turn on DDC/CI in the monitor's own menu, the one you open with its buttons. Some monitors don't have it.
 </details>
 
 <details>
-<summary><b>¿Subir los Hz me da más FPS?</b></summary>
+<summary><b>Does a higher refresh rate give me more FPS?</b></summary>
 
-No. Los Hz son las imágenes por segundo que muestra la pantalla: el máximo de FPS que alcanzas a ver. Los FPS dependen del juego y de tu gráfica.
+No. The refresh rate (Hz) is how many images per second the display shows: the most FPS you can see. Your FPS depend on the game and your graphics card.
 </details>
 
 <details>
-<summary><b>¿Qué guarda y cómo la quito?</b></summary>
+<summary><b>What does it save, and how do I remove it?</b></summary>
 
-Guarda tus ajustes y los juegos que agregaste a mano en `%APPDATA%\ScreenManagement`. No envía nada a ningún lado.
+It saves your settings and the games you added by hand in `%APPDATA%\ScreenManagement`. It sends nothing anywhere.
 
-Para quitarla, borra el `.exe` y esa carpeta. Los cambios que hiciste en **Pantallas** se quedan, porque son ajustes de Windows.
+To remove it, delete the `.exe` and that folder. Changes you made in **Displays** stay, because they are Windows settings.
 </details>
 
-## Cómo funciona
+## How it works
 
-Casi todos los juegos se abren en la pantalla principal de Windows. La app hace principal la que elegiste, abre el juego y se minimiza. Cuando cierras el juego, deja la pantalla principal como estaba. Mientras juegas, la barra de tareas también se pasa a esa pantalla.
+Almost every game opens on the main display of Windows. The app makes your chosen display the main one, opens the game and minimizes itself. When you close the game, it puts the main display back. The taskbar moves to that display too while you play.
 
-Con **Solo mover la ventana** no se toca la pantalla principal. Sirve para juegos en ventana o sin bordes, no para pantalla completa exclusiva.
+**Only move the window** leaves the main display alone. It works for windowed or borderless games, not for exclusive full screen.
 
-Es C# y WPF sobre .NET Framework 4.8, sin dependencias.
+It's C# and WPF on .NET Framework 4.8, with no dependencies.
 
-## Cambiarla
+## Change it
 
-1. Clona este repositorio, o bájalo con **Code** y **Download ZIP** y extráelo.
-2. Edita los archivos con el Bloc de notas, VS Code o lo que uses.
-3. Cierra la app y dale doble clic a `compilar.cmd`. En unos segundos queda listo el `ScreenManagement.exe` nuevo.
+1. Clone this repository, or get it with **Code** and **Download ZIP** and extract it.
+2. Edit the files with Notepad, VS Code or whatever you use.
+3. Close the app and double-click `build.cmd`. The new `ScreenManagement.exe` is ready in a few seconds.
 
-No hay que instalar nada: usa el compilador que ya trae Windows. Si algo quedó mal escrito, dice en qué archivo y en qué línea, y el `.exe` anterior no se toca.
+There's nothing to install: it uses the compiler that ships with Windows. If something is wrong, it tells you the file and line, and leaves the previous `.exe` alone.
 
-En [`CLAUDE.md`](CLAUDE.md) está qué hace cada archivo; si usas Claude Code, lo lee solo. Para comprobar que todo sigue funcionando, dale doble clic a `probar.cmd`: usa monitores simulados y no cambia los tuyos.
+[`CLAUDE.md`](CLAUDE.md) says what each file does; Claude Code reads it on its own. To check that everything still works, double-click `test.cmd`: it uses simulated monitors and doesn't change yours. Code comments and test messages are in Spanish.
 
-¿Encontraste un fallo o tienes una idea? [Abre un *issue*](../../issues/new/choose) o mira [cómo colaborar](CONTRIBUTING.md).
+Found a bug or have an idea? [Open an issue](../../issues/new/choose) or see [how to contribute](CONTRIBUTING.md). English and Spanish are both welcome.
 
-## English
+## Español
 
-Screen Management is a small Windows 10/11 app that launches your games on the monitor you pick and lets you manage every display from one place: orientation, resolution, refresh rate, scaling, brightness, HDR and layout. Steam and Epic games show up on their own; add anything else by dragging its `.exe`. Risky display changes undo themselves after 15 seconds unless you confirm them. `Ctrl + Alt + M` sends the active window to the next screen.
+Screen Management abre tus juegos en la pantalla que elijas y te deja manejar todos tus monitores: orientación, resolución, Hz, tamaño de letras, brillo, HDR y cómo están acomodados. Los juegos de Steam y Epic salen solos; los demás se agregan arrastrando el `.exe`.
 
-[Download the .exe](../../releases/latest/download/ScreenManagement.exe) and open it: no installer, no dependencies, no network access. It is unsigned, so SmartScreen may warn you; choose **More info**, then **Run anyway**. To build it yourself, double-click `compilar.cmd`. The interface is in Spanish.
+1. **[Descarga ScreenManagement.exe](../../releases/latest/download/ScreenManagement.exe)** y ábrelo. No se instala nada. Si sale "Windows protegió su PC", dale a **Más información** y a **Ejecutar de todas formas**: pasa porque el programa no tiene firma digital.
+2. Elige un juego, haz clic en la pantalla donde lo quieres y dale a **Jugar**.
 
-## Licencia
+La app sale en español si tu Windows está en español; se cambia arriba, en **EN / ES** (desde la versión 2.1). Con `Ctrl + Alt + M` pasas la ventana activa a la siguiente pantalla. Si un cambio te deja sin imagen, se deshace solo en 15 segundos.
 
-Código libre con licencia [MIT](LICENSE): puedes usarlo, cambiarlo y compartirlo. Es un proyecto independiente, sin relación con Steam, Epic Games ni Microsoft. Los juegos de las imágenes son inventados.
+¿Un fallo o una idea? [Abre un *issue*](../../issues/new/choose), en español también.
+
+## License
+
+Free code under the [MIT](LICENSE) license: use it, change it and share it. It's an independent project, not related to Steam, Epic Games or Microsoft. The games in the images are made up.

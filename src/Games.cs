@@ -43,6 +43,7 @@ namespace ScreenManagement
         public List<Game> Manual { get; set; }
         public Dictionary<string, GamePrefs> Prefs { get; set; }
         public string LastDisplay { get; set; }
+        public string Language { get; set; } // "en" o "es"; vacío, el de Windows
         public bool ByName { get; set; }
         public double Width { get; set; }
         public double Height { get; set; }

@@ -50,7 +50,7 @@ namespace ScreenManagement
             w.Find<Button>("More").Click += delegate
             {
                 if (MainWindow.Testing) return;
-                try { System.Diagnostics.Process.Start("ms-settings:display"); } catch (Exception) { w.Toast("No pude abrir Configuración de Windows.", false); }
+                try { System.Diagnostics.Process.Start("ms-settings:display"); } catch (Exception) { w.Toast(Lang.T("Couldn't open Windows Settings.", "No pude abrir Configuración de Windows."), false); }
             };
             w.Find<RadioButton>("ModeExtend").Click += delegate { Extend(); };
             w.Find<RadioButton>("ModeClone").Click += delegate { SetMode(Topology.Clone); };
@@ -127,16 +127,16 @@ namespace ScreenManagement
                 // Que no queden a la vista los datos de la anterior.
                 foreach (var b in turns) b.IsChecked = false;
                 size.ItemsSource = zoom.ItemsSource = null; rates.Children.Clear(); window.Find<TextBlock>("SizeTip").Text = "";
-                hdr.IsChecked = false; hdr.Content = "Apagado"; ShowLight(null); return;
+                hdr.IsChecked = false; hdr.Content = Lang.T("Off", "Apagado"); ShowLight(null); return;
             }
 
             foreach (var b in turns) b.IsChecked = (string)b.Tag == i.Turn.ToString();
 
             size.ItemsSource = i.Modes.GroupBy(m => m.Width * 100000L + m.Height).Select(g => g.First())
-                .Select(m => new Choice { Text = Name(m, i.Turn), Note = m.SameSize(i.Best) ? "nativa" : "", Value = m }).ToList();
+                .Select(m => new Choice { Text = Name(m, i.Turn), Note = m.SameSize(i.Best) ? Lang.T("native", "nativa") : "", Value = m }).ToList();
             size.SelectedItem = size.Items.Cast<Choice>().FirstOrDefault(c => i.Current.SameSize((ScreenMode)c.Value));
             window.Find<TextBlock>("SizeTip").Text = i.Best == null || i.Current.SameSize(i.Best)
-                ? "Es la propia de esta pantalla: la más nítida." : "La más nítida en esta pantalla es " + Name(i.Best, i.Turn) + ".";
+                ? Lang.T("This display's native resolution: the sharpest.", "Es la propia de esta pantalla: la más nítida.") : Lang.T("The sharpest on this display is ", "La más nítida en esta pantalla es ") + Name(i.Best, i.Turn) + ".";
 
             rates.Children.Clear();
             foreach (var m in i.Modes.Where(m => m.SameSize(i.Current)).OrderByDescending(m => m.Hz))
@@ -149,11 +149,11 @@ namespace ScreenManagement
             }
 
             bool scales = i.Scales.Count > 1;
-            zoom.ItemsSource = i.Scales.Select(s => new Choice { Text = s + " %", Note = s == i.BestScale ? "recomendado" : "", Value = s }).ToList();
+            zoom.ItemsSource = i.Scales.Select(s => new Choice { Text = s + " %", Note = s == i.BestScale ? Lang.T("recommended", "recomendado") : "", Value = s }).ToList();
             zoom.SelectedItem = zoom.Items.Cast<Choice>().FirstOrDefault(c => (int)c.Value == i.Scale);
             Seen("Zoom", scales); Seen("NoZoom", !scales);
 
-            hdr.IsChecked = i.Hdr; hdr.Content = i.Hdr ? "Encendido" : "Apagado";
+            hdr.IsChecked = i.Hdr; hdr.Content = i.Hdr ? Lang.T("On", "Encendido") : Lang.T("Off", "Apagado");
             Seen("Hdr", i.CanHdr); Seen("NoHdr", !i.CanHdr);
 
             int level; ShowLight(levels.TryGetValue(d.Id, out level) ? level : (int?)null);
@@ -172,11 +172,11 @@ namespace ScreenManagement
 
         static string About(DisplayInfo d, ScreenInfo i)
         {
-            if (i == null) return "Windows no deja cambiarla desde aquí";
+            if (i == null) return Lang.T("Windows doesn't allow changing it from here", "Windows no deja cambiarla desde aquí");
             var parts = new List<string>();
-            if (i.Inches > 0) parts.Add(i.Inches.ToString("0.#") + " pulgadas");
+            if (i.Inches > 0) parts.Add(i.Inches.ToString("0.#", Lang.Numbers) + Lang.T("-inch", " pulgadas"));
             if (i.Connection != "") parts.Add(i.Connection);
-            return parts.Count > 0 ? string.Join(", ", parts) : d.Name == "Pantalla " + d.Number ? "Monitor sin nombre" : "Pantalla " + d.Number;
+            return parts.Count > 0 ? string.Join(", ", parts) : d.Name == Lang.Display(d.Number) ? Lang.T("Unnamed monitor", "Monitor sin nombre") : Lang.Display(d.Number);
         }
 
         static string Name(ScreenMode m, int turn) { var s = SizeOf(m, turn); return s.Width + " × " + s.Height; }
@@ -250,7 +250,7 @@ namespace ScreenManagement
                 if (!it)
                 {
                     var other = ScreenEngine.Now.Read(w.Key);
-                    if (other == null) return "Una de tus pantallas se desconectó. Vuelve a intentarlo.";
+                    if (other == null) return Lang.T("One of your displays was disconnected. Try again.", "Una de tus pantallas se desconectó. Vuelve a intentarlo.");
                     degrees = other.Turn;
                 }
                 all.Add(new ScreenPlan { Id = w.Key, At = w.Value.Location, Turn = degrees, Mode = it ? mode : null });
@@ -269,23 +269,23 @@ namespace ScreenManagement
                 if (ask)
                 {
                     var d = map.Displays.FirstOrDefault(x => x.Id == id);
-                    if (d != null && map.Displays.Count > 1) window.Toast("Responde en " + d.Name + (map.Displays.Count(x => x.Name == d.Name) > 1 ? " (pantalla " + d.Number + ")" : "") + ". Si no ves nada, espera: vuelve sola.", true);
+                    if (d != null && map.Displays.Count > 1) window.Toast(Lang.T("Answer on ", "Responde en ") + d.Name + (map.Displays.Count(x => x.Name == d.Name) > 1 ? Lang.T(" (display ", " (pantalla ") + d.Number + ")" : "") + Lang.T(". If you can't see anything, wait: it comes back by itself.", ". Si no ves nada, espera: vuelve sola."), true);
                     var r = await Trial.Run(window, window.Colors, id, change); problem = r.Problem; undone = !r.Kept;
                     window.HideToast();
                 }
                 else problem = await Task.Run(change);
             }
-            catch (Exception e) { problem = "Algo falló: " + e.Message; }
+            catch (Exception e) { problem = Lang.T("Something went wrong: ", "Algo falló: ") + e.Message; }
             SetBusy(false); window.RefreshDisplays();
             if (problem != null) window.Toast(problem, true);
-            else if (undone) window.Toast("Todo volvió a como estaba.", false);
+            else if (undone) window.Toast(Lang.T("Everything is back to how it was.", "Todo volvió a como estaba."), false);
         }
 
         void SetBusy(bool on)
         {
             Busy = on;
             var settings = window.Find<ScrollViewer>("Settings");
-            settings.IsEnabled = window.Find<Grid>("Top").IsEnabled = window.Find<StackPanel>("Views").IsEnabled = !on;
+            settings.IsEnabled = window.Find<Grid>("Top").IsEnabled = window.Find<StackPanel>("Views").IsEnabled = window.Find<Border>("Langs").IsEnabled = !on;
             Motion.To(settings, UIElement.OpacityProperty, on ? .4 : 1, 200);
         }
 

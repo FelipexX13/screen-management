@@ -310,17 +310,17 @@ namespace ScreenManagement
 
         void Caption(Piece p)
         {
-            var d = p.D; string about = d.Bounds.Width + " × " + d.Bounds.Height + (d.Primary ? ", principal" : ""), key = d.Number + d.Name + about + p.Box.Size;
+            var d = p.D; string about = d.Bounds.Width + " × " + d.Bounds.Height + (d.Primary ? Lang.T(", main", ", principal") : ""), key = d.Number + d.Name + about + p.Box.Size;
             if (key != p.Said) { p.Said = key; p.Button.Content = Label(d, p.Box); }
-            AutomationProperties.SetName(p.Button, "Pantalla " + d.Number + ": " + d.Name + ", " + about);
-            p.Button.ToolTip = arranging ? null : "Doble clic para jugar aquí";
+            AutomationProperties.SetName(p.Button, Lang.Display(d.Number) + ": " + d.Name + ", " + about);
+            p.Button.ToolTip = arranging ? null : Lang.T("Double-click to play here", "Doble clic para jugar aquí");
             if (arranging) p.Button.Cursor = pieces.Count > 1 ? Cursors.SizeAll : Cursors.Arrow; else p.Button.ClearValue(CursorProperty);
         }
 
         /// El número, el nombre y el tamaño, en la forma más completa que quepa sin cortarse.
         FrameworkElement Label(DisplayInfo d, Rect box)
         {
-            string n = d.Number.ToString(), size = d.Bounds.Width + " × " + d.Bounds.Height, full = size + (d.Primary ? ", principal" : "");
+            string n = d.Number.ToString(), size = d.Bounds.Width + " × " + d.Bounds.Height, full = size + (d.Primary ? Lang.T(", main", ", principal") : "");
             double w = box.Width, h = box.Height; Thickness big = new Thickness(19, 0, 16, 16), small = new Thickness(14, 0, 12, 12), slim = new Thickness(10, 0, 8, 9);
             return (w >= 180 && h >= 120 ? Beside(n, d.Name, full, 36, 15, 12.5, big, w) : null)
                 ?? (h >= 56 ? Beside(n, d.Name, full, 27, 13, 11.5, small, w) ?? Beside(n, d.Name, size, 27, 13, 11.5, small, w) : null)
@@ -617,7 +617,7 @@ namespace ScreenManagement
         {
             display = d;
             WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
-            Topmost = true; ShowInTaskbar = false; ShowActivated = false; IsHitTestVisible = false; Title = "Pantalla " + d.Number;
+            Topmost = true; ShowInTaskbar = false; ShowActivated = false; IsHitTestVisible = false; Title = Lang.Display(d.Number);
             Width = Height = 200; Opacity = 0;
             var text = new StackPanel { Margin = new Thickness(64, 18, 64, 34) };
             text.Children.Add(new TextBlock { Text = d.Number.ToString(), FontSize = 190, FontWeight = FontWeights.SemiBold, FontStretch = FontStretches.SemiCondensed,

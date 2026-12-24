@@ -1,4 +1,4 @@
-name: Pruebas
+name: Tests
 
 on:
   push:
@@ -9,26 +9,26 @@ permissions:
   contents: read
 
 jobs:
-  pruebas:
+  tests:
     runs-on: windows-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        parte: [app, gestor]
+        part: [app, gestor]
     steps:
       - uses: actions/checkout@v7
-      - name: Compilar la app
+      - name: Build the app
         shell: cmd
-        run: .\compilar.cmd /q
-      - name: Probar
+        run: .\build.cmd /q
+      - name: Test
         shell: cmd
-        run: .\probar.cmd ${{ matrix.parte }} /q
-      - name: Guardar el detalle si algo falla
+        run: .\test.cmd ${{ matrix.part }} /q
+      - name: Keep the details if something fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: detalle-${{ matrix.parte }}
+          name: details-${{ matrix.part }}
           path: |
             pruebas/*.txt
             pruebas/*.png

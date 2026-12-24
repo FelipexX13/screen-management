@@ -16,20 +16,21 @@ namespace ScreenManagement
         class Scene { public string Name; public double Hue; public int Kind; } // 0 montañas, 1 ciudad, 2 mar, 3 dunas
 
         static readonly Scene[] Invented = {
-            new Scene { Name = "Última Órbita", Hue = 262, Kind = 0 }, new Scene { Name = "Marea Roja", Hue = 336, Kind = 2 },
-            new Scene { Name = "Ciudad Neón", Hue = 308, Kind = 1 }, new Scene { Name = "Valle de Niebla", Hue = 158, Kind = 0 },
-            new Scene { Name = "Polvo y Sol", Hue = 28, Kind = 3 }, new Scene { Name = "Faro del Norte", Hue = 204, Kind = 2 },
-            new Scene { Name = "Cumbre", Hue = 226, Kind = 0 }, new Scene { Name = "Kilómetro Cero", Hue = 344, Kind = 1 },
-            new Scene { Name = "Oasis", Hue = 46, Kind = 3 }, new Scene { Name = "Bosque Eterno", Hue = 118, Kind = 0 },
-            new Scene { Name = "Turno de Noche", Hue = 238, Kind = 1 }, new Scene { Name = "Isla Perdida", Hue = 178, Kind = 2 },
-            new Scene { Name = "Luna de Cobre", Hue = 14, Kind = 3 }, new Scene { Name = "Eco", Hue = 284, Kind = 0 },
-            new Scene { Name = "Azoteas", Hue = 192, Kind = 1 }, new Scene { Name = "Corriente", Hue = 216, Kind = 2 },
-            new Scene { Name = "Ceniza", Hue = 356, Kind = 0 }, new Scene { Name = "Caravana", Hue = 36, Kind = 3 } };
+            new Scene { Name = "Last Orbit", Hue = 262, Kind = 0 }, new Scene { Name = "Red Tide", Hue = 336, Kind = 2 },
+            new Scene { Name = "Neon City", Hue = 308, Kind = 1 }, new Scene { Name = "Misty Valley", Hue = 158, Kind = 0 },
+            new Scene { Name = "Dust and Sun", Hue = 28, Kind = 3 }, new Scene { Name = "North Beacon", Hue = 204, Kind = 2 },
+            new Scene { Name = "Summit", Hue = 226, Kind = 0 }, new Scene { Name = "Mile Zero", Hue = 344, Kind = 1 },
+            new Scene { Name = "Oasis", Hue = 46, Kind = 3 }, new Scene { Name = "Evergreen", Hue = 118, Kind = 0 },
+            new Scene { Name = "Night Shift", Hue = 238, Kind = 1 }, new Scene { Name = "Lost Island", Hue = 178, Kind = 2 },
+            new Scene { Name = "Copper Moon", Hue = 14, Kind = 3 }, new Scene { Name = "Echo", Hue = 284, Kind = 0 },
+            new Scene { Name = "Rooftops", Hue = 192, Kind = 1 }, new Scene { Name = "Undertow", Hue = 216, Kind = 2 },
+            new Scene { Name = "Ashfall", Hue = 356, Kind = 0 }, new Scene { Name = "Caravan", Hue = 36, Kind = 3 } };
 
         static readonly string[] ImageParts = { "jugar", "pantallas" };
 
         static void Images(string part)
         {
+            Lang.Default = "en"; Lang.Use(null); // el README está en inglés
             var paper = Draw(new Scene { Hue = 212, Kind = 0 }, 40, 960, 540, false); var upright = Draw(new Scene { Hue = 190, Kind = 2 }, 41, 540, 960, false);
             if (part == "jugar") PlayImage(paper, upright);
             else if (part == "pantallas") ScreensImage(paper, upright);

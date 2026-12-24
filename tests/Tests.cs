@@ -73,6 +73,8 @@ namespace ScreenManagement
             if (a.Length < 3 && (a[0] == "gestor" || a[0] == "interfaz")) return All(a[0] == "gestor" ? parts : views);
 
             if (a.Length < 3 && a[0] == "imagenes") return All(ImageParts.Select(m => new[] { "imagenes", m }));
+            // Las pruebas buscan los textos en español; "idiomas" y las imágenes ponen el otro.
+            Lang.Default = "es"; Lang.Use(null);
             string part = a.Length > 2 ? a[0] + "-" + a[2] : a[0];
             Config.Dir = Path.Combine(dir, "ajustes", part);
             if (Directory.Exists(Config.Dir)) Directory.Delete(Config.Dir, true);
@@ -559,7 +561,7 @@ namespace ScreenManagement
         static string PlayText(MainWindow w) { return w.Find<TextBlock>("PlayText").Text; }
         static bool Seen(FrameworkElement e) { return e.Visibility == Visibility.Visible; }
 
-        static readonly string[] InterfaceParts = { "elegir", "buscar", "lista", "pantallas", "tamanos-1", "tamanos-2", "tamanos-3" };
+        static readonly string[] InterfaceParts = { "elegir", "buscar", "lista", "pantallas", "tamanos-1", "tamanos-2", "tamanos-3", "idiomas" };
         static List<Game> fake;
         static string IdOf(string game) { return fake.First(g => g.Name == game).Id; }
 
@@ -577,6 +579,7 @@ namespace ScreenManagement
                 case "pantallas": Plugging(w); break;
                 case "tamanos-1": case "tamanos-2": case "tamanos-3":
                     int n = part[part.Length - 1] - '1'; Fitting(w, sizes.Skip(n * 3).Take(3), n == 2); break;
+                case "idiomas": Languages(w); break;
                 default: Check("conozco la parte " + part, false); break;
             }
             w.Close(); Pump(200);

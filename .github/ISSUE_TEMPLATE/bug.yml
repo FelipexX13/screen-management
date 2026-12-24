@@ -1,0 +1,34 @@
+name: Something doesn't work
+description: Tell us what happened / Cuenta qué pasó
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got. If there was an error message, copy it. This page is public, so cover anything you don't want to show in screenshots. Puedes escribir en español.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options: [Play, Displays, The Ctrl + Alt + M shortcut, I can't open the app]
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game and where it's from
+      description: Only if it happens with a particular game.
+      placeholder: Portal 2, from Steam
+  - type: input
+    id: displays
+    attributes:
+      label: Connected displays
+      placeholder: Laptop and a 27-inch LG over HDMI
+  - type: input
+    id: version
+    attributes:
+      label: Windows and Screen Management versions
+      placeholder: Windows 11, Screen Management 2.1.0

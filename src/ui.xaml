@@ -145,11 +145,12 @@
     </Style>
 
     <Style x:Key="Segment" TargetType="RadioButton">
+      <Setter Property="Padding" Value="14,0"/>
       <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
-        <Border x:Name="B" CornerRadius="7" Padding="14,0" Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border>
+        <Border x:Name="B" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
           <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter TargetName="B" Property="Background" Value="{DynamicResource Line}"/></Trigger>
@@ -157,6 +158,8 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+
+    <Style x:Key="Mini" TargetType="RadioButton" BasedOn="{StaticResource Segment}"><Setter Property="Padding" Value="8,0"/></Style>
 
     <!-- Jugar / Pantallas, en la barra de título -->
     <Style x:Key="Tab" TargetType="RadioButton">
@@ -414,8 +417,8 @@
       <TextBlock x:Name="GameTitle" FontWeight="SemiBold" FontStretch="SemiCondensed" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
       <StackPanel Orientation="Horizontal" Height="28">
         <TextBlock x:Name="Meta" Foreground="{DynamicResource Soft}" FontSize="15" Margin="1,0,14,0" VerticalAlignment="Bottom"/>
-        <Button x:Name="Remove" Style="{StaticResource Link}" Content="Quitar de la lista" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
-        <Button x:Name="TurnOff" Style="{StaticResource Link}" Content="Apagar" ToolTip="Windows deja de usarla hasta que la enciendas otra vez" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
+        <Button x:Name="Remove" Style="{StaticResource Link}" Content="{DynamicResource L.Remove}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
+        <Button x:Name="TurnOff" Style="{StaticResource Link}" Content="{DynamicResource L.TurnOff}" ToolTip="{DynamicResource L.TurnOffTip}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
       </StackPanel>
     </StackPanel>
     <StackPanel x:Name="Actions" Grid.Row="1">
@@ -426,22 +429,22 @@
         </DockPanel>
       </Button>
       <Button x:Name="Stop" Style="{StaticResource Quiet}" HorizontalAlignment="Left" MinWidth="220" HorizontalContentAlignment="Center" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed" Visibility="Collapsed"/>
-      <TextBlock x:Name="Note" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Visibility="Collapsed" Text="Al cerrarlo, todo vuelve a como estaba."/>
+      <TextBlock x:Name="Note" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Visibility="Collapsed" Text="{DynamicResource L.Note}"/>
       <CheckBox x:Name="Only" Style="{StaticResource Switch}" HorizontalAlignment="Left">
-        <StackPanel><TextBlock Text="Solo mover la ventana"/><TextBlock Text="Sin cambiar tu pantalla principal" Foreground="{DynamicResource Soft}" FontSize="12.5"/></StackPanel>
+        <StackPanel><TextBlock Text="{DynamicResource L.Only}"/><TextBlock Text="{DynamicResource L.OnlyTip}" Foreground="{DynamicResource Soft}" FontSize="12.5"/></StackPanel>
       </CheckBox>
       <StackPanel x:Name="PrimaryBox" Visibility="Collapsed">
         <Button x:Name="MakePrimary" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="220">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="17" Margin="0,0,13,0"/>
-            <TextBlock Text="Hacer principal" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed"/>
+            <TextBlock Text="{DynamicResource L.MakePrimary}" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed"/>
           </StackPanel>
         </Button>
         <StackPanel x:Name="IsPrimary" Orientation="Horizontal">
           <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}" FontSize="17" Margin="1,0,12,0"/>
-          <TextBlock Text="Es tu pantalla principal" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed" VerticalAlignment="Center"/>
+          <TextBlock Text="{DynamicResource L.IsPrimary}" FontSize="19" FontWeight="SemiBold" FontStretch="SemiCondensed" VerticalAlignment="Center"/>
         </StackPanel>
-        <TextBlock Style="{StaticResource Tip}" FontSize="14" Margin="1,14,0,0" Text="Ahí abre Windows casi todos los juegos."/>
+        <TextBlock Style="{StaticResource Tip}" FontSize="14" Margin="1,14,0,0" Text="{DynamicResource L.PrimaryTip}"/>
       </StackPanel>
     </StackPanel>
     </Grid>
@@ -451,13 +454,13 @@
       <WrapPanel HorizontalAlignment="Center" Panel.ZIndex="1" ClipToBounds="True">
         <Border x:Name="Modes" Height="34" CornerRadius="9" Background="{DynamicResource Raised}" Padding="3" Visibility="Collapsed">
           <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="ModeExtend" Style="{StaticResource Segment}" GroupName="modo" Content="Extender" ToolTip="Cada pantalla muestra algo distinto"/>
-            <RadioButton x:Name="ModeClone" Style="{StaticResource Segment}" GroupName="modo" Content="Duplicar" ToolTip="Todas muestran lo mismo"/>
-            <RadioButton x:Name="ModeOnly" Style="{StaticResource Segment}" GroupName="modo" Content="Solo esta" ToolTip="Deja encendida la elegida y apaga las demás"/>
+            <RadioButton x:Name="ModeExtend" Style="{StaticResource Segment}" GroupName="modo" Content="{DynamicResource L.Extend}" ToolTip="{DynamicResource L.ExtendTip}"/>
+            <RadioButton x:Name="ModeClone" Style="{StaticResource Segment}" GroupName="modo" Content="{DynamicResource L.Clone}" ToolTip="{DynamicResource L.CloneTip}"/>
+            <RadioButton x:Name="ModeOnly" Style="{StaticResource Segment}" GroupName="modo" Content="{DynamicResource L.Alone}" ToolTip="{DynamicResource L.AloneTip}"/>
           </StackPanel>
         </Border>
         <TextBlock x:Name="Ask" Foreground="{DynamicResource Soft}" Height="34" Padding="0,9,0,0"/>
-        <Button x:Name="AllOn" Style="{StaticResource Link}" Content="Encender todas" Height="34" Margin="16,0,0,0" Visibility="Collapsed"/>
+        <Button x:Name="AllOn" Style="{StaticResource Link}" Content="{DynamicResource L.AllOn}" Height="34" Margin="16,0,0,0" Visibility="Collapsed"/>
         <Button x:Name="Which" Style="{StaticResource Link}" Height="34" Margin="16,0,0,0"/>
       </WrapPanel>
       <Grid x:Name="MapHost" Grid.Row="1" Margin="0,4,0,0"/>
@@ -469,12 +472,18 @@
     <Image x:Name="Logo" Width="18" Height="18" Margin="16,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
     <TextBlock Text="Screen Management" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Soft}"/>
     <StackPanel x:Name="Views" Orientation="Horizontal" Margin="22,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
-      <RadioButton x:Name="ViewPlay" Style="{StaticResource Tab}" GroupName="vista" Content="Jugar" IsChecked="True"/>
-      <RadioButton x:Name="ViewScreens" Style="{StaticResource Tab}" GroupName="vista" Content="Pantallas"/>
+      <RadioButton x:Name="ViewPlay" Style="{StaticResource Tab}" GroupName="vista" Content="{DynamicResource L.Play}" IsChecked="True"/>
+      <RadioButton x:Name="ViewScreens" Style="{StaticResource Tab}" GroupName="vista" Content="{DynamicResource L.Screens}"/>
     </StackPanel>
-    <Button x:Name="Close" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE8BB;" Tag="#C42B1C" AutomationProperties.Name="Cerrar"/>
-    <Button x:Name="Max" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="Maximizar"/>
-    <Button x:Name="Min" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="Minimizar"/>
+    <Button x:Name="Close" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE8BB;" Tag="#C42B1C" AutomationProperties.Name="{DynamicResource L.Close}"/>
+    <Button x:Name="Max" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE922;" AutomationProperties.Name="{DynamicResource L.Maximize}"/>
+    <Button x:Name="Min" DockPanel.Dock="Right" Style="{StaticResource Caption}" Content="&#xE921;" AutomationProperties.Name="{DynamicResource L.Minimize}"/>
+    <Border x:Name="Langs" DockPanel.Dock="Right" Height="26" Margin="0,0,14,0" CornerRadius="8" Background="{DynamicResource Raised}" Padding="2" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{DynamicResource L.Language}">
+      <StackPanel Orientation="Horizontal" TextElement.FontSize="12">
+        <RadioButton x:Name="LangEn" Style="{StaticResource Mini}" GroupName="idioma" Content="EN" ToolTip="English" AutomationProperties.Name="English"/>
+        <RadioButton x:Name="LangEs" Style="{StaticResource Mini}" GroupName="idioma" Content="ES" ToolTip="Español" AutomationProperties.Name="Español"/>
+      </StackPanel>
+    </Border>
   </DockPanel>
 
   <!-- Vista Jugar: la biblioteca -->
@@ -482,24 +491,24 @@
   <Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition/></Grid.RowDefinitions>
   <DockPanel x:Name="Tools" Margin="40,16,40,6" LastChildFill="False">
     <Grid Width="300">
-      <TextBox x:Name="Search" Style="{StaticResource SearchBox}" AutomationProperties.Name="Buscar juego"/>
-      <Button x:Name="Clear" HorizontalAlignment="Right" Width="34" Cursor="Hand" Focusable="False" Visibility="Collapsed" AutomationProperties.Name="Borrar búsqueda">
+      <TextBox x:Name="Search" Style="{StaticResource SearchBox}" AutomationProperties.Name="{DynamicResource L.Search}"/>
+      <Button x:Name="Clear" HorizontalAlignment="Right" Width="34" Cursor="Hand" Focusable="False" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource L.Clear}">
         <Button.Template><ControlTemplate TargetType="Button"><Grid Background="Transparent"><TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource Soft}"/></Grid></ControlTemplate></Button.Template>
       </Button>
     </Grid>
     <Border CornerRadius="10" Background="{DynamicResource Raised}" Padding="3" Margin="12,0,0,0">
       <StackPanel Orientation="Horizontal">
-        <RadioButton x:Name="Recent" Style="{StaticResource Segment}" GroupName="orden" Content="Recientes"/>
-        <RadioButton x:Name="ByName" Style="{StaticResource Segment}" GroupName="orden" Content="A a la Z"/>
+        <RadioButton x:Name="Recent" Style="{StaticResource Segment}" GroupName="orden" Content="{DynamicResource L.Recent}"/>
+        <RadioButton x:Name="ByName" Style="{StaticResource Segment}" GroupName="orden" Content="{DynamicResource L.ByName}"/>
       </StackPanel>
     </Border>
     <Button x:Name="Add" DockPanel.Dock="Right" Style="{StaticResource Quiet}">
-      <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,10,0"/><TextBlock Text="Agregar juego"/></StackPanel>
+      <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource L.Add}"/></StackPanel>
     </Button>
   </DockPanel>
 
   <ListBox x:Name="Games" Grid.Row="1" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Tile}" IsTextSearchEnabled="False"
-           KeyboardNavigation.TabNavigation="Once" FocusVisualStyle="{x:Null}" AutomationProperties.Name="Juegos">
+           KeyboardNavigation.TabNavigation="Once" FocusVisualStyle="{x:Null}" AutomationProperties.Name="{DynamicResource L.Games}">
     <ListBox.Template><ControlTemplate TargetType="ListBox">
       <ScrollViewer x:Name="Scroll" Template="{StaticResource OverlayScroll}" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <ItemsPresenter Margin="33,8,33,18"/>
@@ -524,47 +533,47 @@
       <Grid.RowDefinitions><RowDefinition Height="Auto" MinHeight="146"/><RowDefinition Height="14"/><RowDefinition Height="Auto" MinHeight="72"/></Grid.RowDefinitions>
 
       <StackPanel>
-        <TextBlock Style="{StaticResource Head}" Text="Orientación"/>
+        <TextBlock Style="{StaticResource Head}" Text="{DynamicResource L.Turn}"/>
         <UniformGrid x:Name="Turns" Rows="1" Margin="0,0,-8,0">
-          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="0" Content="Horizontal"/>
-          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="90" Content="Vertical"/>
-          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="180" Content="Horizontal volteada"/>
-          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="270" Content="Vertical volteada"/>
+          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="0" Content="{DynamicResource L.Turn0}"/>
+          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="90" Content="{DynamicResource L.Turn90}"/>
+          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="180" Content="{DynamicResource L.Turn180}"/>
+          <RadioButton Style="{StaticResource Pose}" GroupName="giro" Margin="0,0,8,0" Tag="270" Content="{DynamicResource L.Turn270}"/>
         </UniformGrid>
       </StackPanel>
 
       <StackPanel Grid.Column="2">
-        <TextBlock Style="{StaticResource Head}" Text="Resolución"/>
-        <ComboBox x:Name="Size" Style="{StaticResource Choice}" AutomationProperties.Name="Resolución"/>
+        <TextBlock Style="{StaticResource Head}" Text="{DynamicResource L.Size}"/>
+        <ComboBox x:Name="Size" Style="{StaticResource Choice}" AutomationProperties.Name="{DynamicResource L.Size}"/>
         <TextBlock x:Name="SizeTip" Style="{StaticResource Tip}"/>
       </StackPanel>
 
       <StackPanel Grid.Column="4">
         <TextBlock Style="{StaticResource Head}" Text="Hz"/>
         <WrapPanel x:Name="Rates" Margin="0,0,-8,-8"/>
-        <TextBlock Style="{StaticResource Tip}" Text="Son el tope de FPS que alcanzas a ver en esta pantalla."/>
+        <TextBlock Style="{StaticResource Tip}" Text="{DynamicResource L.RateTip}"/>
       </StackPanel>
 
       <StackPanel Grid.Row="2">
-        <TextBlock Style="{StaticResource Head}" Text="Tamaño de letras y ventanas"/>
-        <ComboBox x:Name="Zoom" Style="{StaticResource Choice}" AutomationProperties.Name="Tamaño de letras y ventanas"/>
-        <TextBlock x:Name="NoZoom" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="Windows no deja cambiarlo en esta pantalla."/>
+        <TextBlock Style="{StaticResource Head}" Text="{DynamicResource L.Zoom}"/>
+        <ComboBox x:Name="Zoom" Style="{StaticResource Choice}" AutomationProperties.Name="{DynamicResource L.Zoom}"/>
+        <TextBlock x:Name="NoZoom" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="{DynamicResource L.NoZoom}"/>
       </StackPanel>
 
       <StackPanel Grid.Row="2" Grid.Column="2">
-        <TextBlock Style="{StaticResource Head}" Text="Brillo"/>
+        <TextBlock Style="{StaticResource Head}" Text="{DynamicResource L.Light}"/>
         <DockPanel x:Name="LightBox">
           <TextBlock x:Name="LightText" DockPanel.Dock="Right" FontSize="15" Width="34" TextAlignment="Right" VerticalAlignment="Center"/>
-          <Slider x:Name="Light" Style="{StaticResource Level}" AutomationProperties.Name="Brillo"/>
+          <Slider x:Name="Light" Style="{StaticResource Level}" AutomationProperties.Name="{DynamicResource L.Light}"/>
         </DockPanel>
-        <TextBlock x:Name="NoLight" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="Este monitor no deja cambiarlo desde el PC. Usa sus botones."/>
+        <TextBlock x:Name="NoLight" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="{DynamicResource L.NoLight}"/>
       </StackPanel>
 
       <StackPanel Grid.Row="2" Grid.Column="4">
         <TextBlock Style="{StaticResource Head}" Text="HDR"/>
         <CheckBox x:Name="Hdr" Style="{StaticResource Switch}" Height="42" HorizontalAlignment="Left" AutomationProperties.Name="HDR"/>
-        <TextBlock x:Name="NoHdr" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="Esta pantalla no lo tiene."/>
-        <Button x:Name="More" Style="{StaticResource Link}" Height="34" Margin="-1,4,0,0" HorizontalAlignment="Left" Content="Luz nocturna y más en Windows"/>
+        <TextBlock x:Name="NoHdr" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="{DynamicResource L.NoHdr}"/>
+        <Button x:Name="More" Style="{StaticResource Link}" Height="34" Margin="-1,4,0,0" HorizontalAlignment="Left" Content="{DynamicResource L.More}"/>
       </StackPanel>
     </Grid>
   </ScrollViewer>
@@ -580,7 +589,7 @@
     <Border CornerRadius="10" Background="{DynamicResource Hover}"><Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity=".6"/></Border.Effect></Border>
     <Border CornerRadius="10" Background="{DynamicResource Hover}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="18,12,10,12">
       <DockPanel>
-        <Button x:Name="ToastClose" DockPanel.Dock="Right" Width="30" Height="26" Margin="12,0,0,0" Cursor="Hand" VerticalAlignment="Center" FocusVisualStyle="{StaticResource Ring}" AutomationProperties.Name="Cerrar aviso">
+        <Button x:Name="ToastClose" DockPanel.Dock="Right" Width="30" Height="26" Margin="12,0,0,0" Cursor="Hand" VerticalAlignment="Center" FocusVisualStyle="{StaticResource Ring}" AutomationProperties.Name="{DynamicResource L.CloseToast}">
           <Button.Template><ControlTemplate TargetType="Button"><Grid Background="Transparent"><TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="11" HorizontalAlignment="Center" Foreground="{DynamicResource Soft}"/></Grid></ControlTemplate></Button.Template>
         </Button>
         <TextBlock x:Name="ToastText" TextWrapping="Wrap" Padding="0,0,2,0" FontSize="15" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
@@ -591,6 +600,6 @@
   <!-- Al arrastrar un archivo encima -->
   <Grid x:Name="Drop" Grid.RowSpan="5" Background="#E6000000" AllowDrop="True" Visibility="Collapsed">
     <Rectangle Margin="26" RadiusX="18" RadiusY="18" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeDashArray="6 5" IsHitTestVisible="False"/>
-    <TextBlock Text="Suelta el juego para agregarlo" FontSize="30" FontWeight="SemiBold" FontStretch="SemiCondensed" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+    <TextBlock Text="{DynamicResource L.Drop}" FontSize="30" FontWeight="SemiBold" FontStretch="SemiCondensed" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
   </Grid>
 </Grid>

@@ -1,12 +1,12 @@
-# Colaborar
+# Contributing
 
-Gracias por echar una mano.
+Thanks for lending a hand. English and Spanish are both welcome.
 
-- **Un fallo o una idea:** [abre un *issue*](../../issues/new/choose).
-- **Un cambio en el código:** haz un *fork*, crea una rama y manda un *pull request* que explique qué cambia y por qué.
+- **A bug or an idea:** [open an issue](../../issues/new/choose).
+- **A code change:** fork the repository, create a branch and send a pull request that explains what changes and why.
 
-Antes de mandarlo:
+Before sending it:
 
-1. Lee [`CLAUDE.md`](CLAUDE.md): explica qué hace cada archivo y las reglas. Las más importantes son usar solo C# 5, sin dependencias, y no dejar a nadie sin imagen.
-2. Pasa las pruebas con `probar.cmd`. Usan monitores simulados y no cambian los tuyos.
-3. Si cambia el aspecto, rehaz las imágenes con `probar.cmd imagenes`, que usa juegos inventados.
+1. Read [`CLAUDE.md`](CLAUDE.md): it says what each file does and the rules. The main ones are C# 5 only, no dependencies, every text in both languages, and never leaving anyone without a picture.
+2. Run the tests with `test.cmd`. They use simulated monitors and don't change yours.
+3. If the design changes, redraw the images with `test.cmd images`, which uses made-up games.

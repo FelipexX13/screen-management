@@ -144,18 +144,17 @@ namespace ScreenManagement
             string c = cls.ToString();
             if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd") return null;
             var all = Displays.GetAll().OrderBy(d => d.Bounds.X).ThenBy(d => d.Bounds.Y).ToList();
-            if (all.Count < 2) return "Solo hay una pantalla conectada.";
+            if (all.Count < 2) return Lang.T("Only one display is connected.", "Solo hay una pantalla conectada.");
             int i = all.FindIndex(d => IsOn(RectOf(h), d.Bounds));
             var next = all[(i + 1) % all.Count]; MovedByUser = h;
-            return MoveTo(h, next.Bounds) ? "Ventana pasada a " + next.Name + "." : AdminHint;
+            return MoveTo(h, next.Bounds) ? Lang.T("Window moved to ", "Ventana pasada a ") + next.Name + "." : AdminHint;
         }
 
         /// Nuestra ventana está al frente al dar Jugar: se le cede ese derecho al juego.
         public static void LetOthersComeForward() { AllowSetForegroundWindow(-1); }
         public static void Focus(IntPtr h) { SetForegroundWindow(h); }
 
-        public const string AdminHint =
-            "Windows no me deja mover ese juego porque corre como administrador. Cierra esta app y ábrela con clic derecho > Ejecutar como administrador.";
+        public static string AdminHint { get { return Lang.T("Windows won't let me move that game because it runs as administrator. Close this app and open it with right-click > Run as administrator.", "Windows no me deja mover ese juego porque corre como administrador. Cierra esta app y ábrela con clic derecho > Ejecutar como administrador."); } }
 
         [StructLayout(LayoutKind.Sequential)]
         struct RECT

@@ -13,7 +13,7 @@ namespace ScreenManagement
         /// En las pruebas: hace todo menos el cambio.
         internal static bool DryRun { get { return dry || MainWindow.Testing; } set { dry = value; } }
         static bool dry;
-        const string Gone = "Esa pantalla ya no está conectada.";
+        static string Gone { get { return Lang.T("That display is no longer connected.", "Esa pantalla ya no está conectada."); } }
 
         /// Llena Scale, BestScale, Scales, CanHdr y Hdr. Lo que Windows no diga queda sin opciones.
         public static void Read(ScreenInfo s)
@@ -48,13 +48,13 @@ namespace ScreenManagement
         {
             Displays.PathInfo p; if (!Displays.PathOf(id, out p)) return Gone;
             var now = new ScreenInfo(); ReadScale(now, p);
-            if (now.Scales.Count == 0) return "Windows no deja cambiar el tamaño desde aquí. Si pusiste una escala personalizada, quítala en Configuración > Sistema > Pantalla > Escala.";
-            if (!now.Scales.Contains(percent)) return "Esta pantalla no admite un tamaño de " + percent + " %.";
+            if (now.Scales.Count == 0) return Lang.T("Windows doesn't allow changing the size from here. If you set a custom scale, remove it in Settings > System > Display > Scale.", "Windows no deja cambiar el tamaño desde aquí. Si pusiste una escala personalizada, quítala en Configuración > Sistema > Pantalla > Escala.");
+            if (!now.Scales.Contains(percent)) return Lang.T("This display doesn't support a size of ", "Esta pantalla no admite un tamaño de ") + percent + " %.";
             if (percent == now.Scale || DryRun) return null;
 
             var q = Packet(-4, 1, p.srcAdapter, p.srcId);
             q[5] = now.Scales.IndexOf(percent) - now.Scales.IndexOf(now.BestScale);
-            if (DisplayConfigSetDeviceInfo(q) != 0) return "Windows no dejó cambiar el tamaño. Prueba en Configuración > Sistema > Pantalla > Escala.";
+            if (DisplayConfigSetDeviceInfo(q) != 0) return Lang.T("Windows didn't allow changing the size. Try Settings > System > Display > Scale.", "Windows no dejó cambiar el tamaño. Prueba en Configuración > Sistema > Pantalla > Escala.");
             for (int i = 0; i < 40 && RealScale(p) != percent; i++) Thread.Sleep(50); // tarda un momento en notarse
             return null;
         }
@@ -88,18 +88,18 @@ namespace ScreenManagement
         {
             Displays.PathInfo p; if (!Displays.PathOf(id, out p)) return Gone;
             var now = new ScreenInfo(); ReadHdr(now, p);
-            if (!now.CanHdr) return "Esta pantalla no tiene HDR, o Windows no lo reconoce con este cable.";
+            if (!now.CanHdr) return Lang.T("This display doesn't have HDR, or Windows doesn't detect it with this cable.", "Esta pantalla no tiene HDR, o Windows no lo reconoce con este cable.");
             if (now.Hdr == on || DryRun) return null;
 
             var q = Packet(Modern ? 16 : 10, 1, p.tgtAdapter, p.tgtId); q[5] = on ? 1 : 0;
-            if (DisplayConfigSetDeviceInfo(q) != 0) return "Windows no dejó " + (on ? "encender" : "apagar") + " el HDR. Prueba en Configuración > Sistema > Pantalla > HDR.";
+            if (DisplayConfigSetDeviceInfo(q) != 0) return Lang.T("Windows didn't allow turning HDR " + (on ? "on" : "off") + ". Try Settings > System > Display > HDR.", "Windows no dejó " + (on ? "encender" : "apagar") + " el HDR. Prueba en Configuración > Sistema > Pantalla > HDR.");
             for (int i = 0; i < 40; i++) // la pantalla parpadea mientras cambia
             {
                 ReadHdr(now, p); if (now.Hdr == on) return null;
                 Thread.Sleep(100);
             }
-            return on ? "El HDR no llegó a encender. Con batería Windows lo puede limitar: míralo en Configuración > Sistema > Pantalla > HDR."
-                : "El HDR sigue encendido. Apágalo en Configuración > Sistema > Pantalla > HDR.";
+            return on ? Lang.T("HDR didn't turn on. Windows may limit it on battery: check Settings > System > Display > HDR.", "El HDR no llegó a encender. Con batería Windows lo puede limitar: míralo en Configuración > Sistema > Pantalla > HDR.")
+                : Lang.T("HDR is still on. Turn it off in Settings > System > Display > HDR.", "El HDR sigue encendido. Apágalo en Configuración > Sistema > Pantalla > HDR.");
         }
 
         // ---------- Brillo ----------
@@ -136,8 +136,8 @@ namespace ScreenManagement
                     if (inside ? SetPanel(id, line, percent) : Talk(id, p, false, h => SetMonitor(h, line, percent))) return null;
                 }
                 catch (Exception) { }
-            return inside ? "Windows no dejó cambiar el brillo del laptop. Usa las teclas de brillo del teclado."
-                : "El monitor no dejó cambiar su brillo. Con los botones del monitor, activa la opción DDC/CI de su menú y vuelve a intentar.";
+            return inside ? Lang.T("Windows didn't allow changing the laptop's brightness. Use the brightness keys on the keyboard.", "Windows no dejó cambiar el brillo del laptop. Usa las teclas de brillo del teclado.")
+                : Lang.T("The monitor didn't allow changing its brightness. Use its buttons to turn on DDC/CI in its menu, then try again.", "El monitor no dejó cambiar su brillo. Con los botones del monitor, activa la opción DDC/CI de su menú y vuelve a intentar.");
         }
 
         static bool Inside(Displays.PathInfo p) { return p.outputTech == 0x80000000 || p.outputTech == 6 || p.outputTech == 11 || p.outputTech == 13; }

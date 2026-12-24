@@ -53,7 +53,7 @@ namespace ScreenManagement
             {
                 list[i].Number = i + 1;
                 if (list[i].Internal) list[i].Name = "Laptop";
-                else if (string.IsNullOrEmpty(list[i].Name)) list[i].Name = "Pantalla " + (i + 1);
+                else if (string.IsNullOrEmpty(list[i].Name)) list[i].Name = Lang.Display(i + 1);
             }
             return list;
         }
@@ -73,14 +73,14 @@ namespace ScreenManagement
         {
             error = null;
             var target = GetAll().FirstOrDefault(d => d.Id == id);
-            if (target == null) { error = "Esa pantalla ya no está conectada."; return false; }
+            if (target == null) { error = Lang.T("That display is no longer connected.", "Esa pantalla ya no está conectada."); return false; }
             if (target.Primary) return true;
 
             var s = Setup.Active();
             if (s == null) { error = WindowsScreens.Unread; return false; }
             Shift(s.Modes, target.Bounds.X, target.Bounds.Y);
             int r = s.Send(0);
-            if (r != 0) error = WindowsScreens.Explain(r, "Windows no dejó cambiar la pantalla principal.");
+            if (r != 0) error = WindowsScreens.Explain(r, Lang.T("Windows didn't allow changing the main display.", "Windows no dejó cambiar la pantalla principal."));
             return r == 0;
         }
 

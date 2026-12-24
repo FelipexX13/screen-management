@@ -45,12 +45,12 @@ namespace ScreenManagement
         public static Task<Result> Run(Window owner, Palette palette, string displayId, Func<string> change)
         {
             if (Interlocked.CompareExchange(ref running, 1, 0) != 0)
-                return Task.FromResult(new Result { Problem = "Primero responde si se ve bien el cambio anterior." });
+                return Task.FromResult(new Result { Problem = Lang.T("First answer whether the previous change looks right.", "Primero responde si se ve bien el cambio anterior.") });
             try { current = new Attempt(owner, palette ?? Palette.Default, displayId, change); return current.Start(); }
             catch (Exception e)
             {
                 Interlocked.Exchange(ref running, 0);
-                return Task.FromResult(new Result { Problem = "Algo falló: " + e.Message });
+                return Task.FromResult(new Result { Problem = Lang.T("Something went wrong: ", "Algo falló: ") + e.Message });
             }
         }
 
@@ -76,14 +76,14 @@ namespace ScreenManagement
         static void Note()
         {
             // Sin la marca la prueba sigue siendo segura: al reiniciar el PC también vuelve.
-            try { Directory.CreateDirectory(Config.Dir); File.WriteAllText(Mark, "Screen Management estaba probando un cambio de pantalla. Este archivo se borra solo."); }
+            try { Directory.CreateDirectory(Config.Dir); File.WriteAllText(Mark, Lang.T("Screen Management was trying a display change. This file deletes itself.", "Screen Management estaba probando un cambio de pantalla. Este archivo se borra solo.")); }
             catch (Exception) { }
         }
         static void Erase() { try { File.Delete(Mark); } catch (Exception) { } }
 
         static string Try(Func<string> f)
         {
-            try { return f(); } catch (Exception e) { return "Algo falló: " + e.Message; }
+            try { return f(); } catch (Exception e) { return Lang.T("Something went wrong: ", "Algo falló: ") + e.Message; }
         }
 
         /// El PC está bloqueado o tapado por un aviso de administrador.
@@ -141,7 +141,7 @@ namespace ScreenManagement
             {
                 Result r;
                 try { r = Go(); }
-                catch (Exception e) { Try(() => engine.Restore(null)); r = new Result { Problem = "Algo falló: " + e.Message }; }
+                catch (Exception e) { Try(() => engine.Restore(null)); r = new Result { Problem = Lang.T("Something went wrong: ", "Algo falló: ") + e.Message }; }
                 Ui(delegate { if (owner != null) owner.Closing -= OwnerClosing; });
                 Interlocked.Exchange(ref running, 0);
                 done.TrySetResult(r);
@@ -151,7 +151,7 @@ namespace ScreenManagement
             {
                 object before;
                 try { before = engine.Capture(); }
-                catch (Exception) { return new Result { Problem = "No pude anotar cómo están tus pantallas, así que no cambié nada." }; }
+                catch (Exception) { return new Result { Problem = Lang.T("Couldn't record how your displays are set up, so nothing was changed.", "No pude anotar cómo están tus pantallas, así que no cambié nada.") }; }
                 Note();
 
                 string error = Try(change);
@@ -169,10 +169,10 @@ namespace ScreenManagement
                 if (Insist(10, () => engine.Restore(before), () => engine.Restore(null)) == null)
                 {
                     Erase();
-                    if (mute) r.Problem = "No pude preguntarte si se ve bien, así que lo dejé como estaba.";
+                    if (mute) r.Problem = Lang.T("Couldn't ask you whether it looks right, so I left it as it was.", "No pude preguntarte si se ve bien, así que lo dejé como estaba.");
                 }
                 // La marca se queda: al volver a abrir la app lo intenta otra vez.
-                else r.Problem = (error == null ? "" : error + " ") + "No pude deshacer el cambio. Reinicia el PC y Windows vuelve solo a como estaba.";
+                else r.Problem = (error == null ? "" : error + " ") + Lang.T("Couldn't undo the change. Restart the PC and Windows will go back on its own.", "No pude deshacer el cambio. Reinicia el PC y Windows vuelve solo a como estaba.");
                 return r;
             }
 
@@ -233,10 +233,10 @@ namespace ScreenManagement
                 this.attempt = attempt; this.id = id; opened = attempt.Elapsed;
                 for (int i = 0; i < Palette.Keys.Length; i++) Resources[Palette.Keys[i]] = new SolidColorBrush(palette.Colors[i]);
                 var line = palette.Colors[3]; edge = line.R | line.G << 8 | line.B << 16;
-                view = (FrameworkElement)XamlReader.Parse(Design); Content = view;
+                Lang.Fill(Resources); view = (FrameworkElement)XamlReader.Parse(Design); Content = view;
                 count = (TextBlock)view.FindName("Count"); keep = (Button)view.FindName("Keep"); undo = (Button)view.FindName("Undo");
 
-                Title = "¿Se ve bien?"; SetResourceReference(BackgroundProperty, "Bg");
+                Title = Lang.T("Does it look right?", "¿Se ve bien?"); SetResourceReference(BackgroundProperty, "Bg");
                 WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true;
                 Width = W; Height = H; ShowActivated = !MainWindow.Testing;
 
@@ -361,14 +361,14 @@ namespace ScreenManagement
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width='214'/><ColumnDefinition/></Grid.ColumnDefinitions>
       <TextBlock x:Name='Count' FontSize='156' FontWeight='SemiBold' FontStretch='SemiCondensed' Foreground='{DynamicResource Accent}'
-                 HorizontalAlignment='Center' VerticalAlignment='Center' AutomationProperties.Name='Segundos que quedan'/>
+                 HorizontalAlignment='Center' VerticalAlignment='Center' AutomationProperties.Name='{DynamicResource L.Seconds}'/>
       <StackPanel Grid.Column='1' VerticalAlignment='Center' Margin='0,0,36,0'>
-        <TextBlock Text='¿Se ve bien?' FontSize='40' FontWeight='SemiBold' FontStretch='SemiCondensed'/>
-        <TextBlock Text='Si no respondes, al llegar a cero&#10;todo vuelve a como estaba.' Foreground='{DynamicResource Soft}' FontSize='17' TextWrapping='Wrap' Margin='1,4,0,0'/>
+        <TextBlock Text='{DynamicResource L.Ask}' FontSize='40' FontWeight='SemiBold' FontStretch='SemiCondensed'/>
+        <TextBlock Text='{DynamicResource L.AskTip}' Foreground='{DynamicResource Soft}' FontSize='17' TextWrapping='Wrap' Margin='1,4,0,0'/>
         <StackPanel Orientation='Horizontal' Margin='0,22,0,0'>
-          <Button x:Name='Keep' Content='Conservar' Foreground='{DynamicResource OnAccent}' Background='{DynamicResource Accent}' Tag='{DynamicResource AccentHover}'/>
-          <Button x:Name='Undo' Content='Deshacer' Margin='12,0,0,0' Foreground='{DynamicResource Text}' Background='{DynamicResource Raised}' Tag='{DynamicResource Hover}'
-                  AutomationProperties.HelpText='Si no respondes a tiempo, todo vuelve a como estaba.'/>
+          <Button x:Name='Keep' Content='{DynamicResource L.Keep}' Foreground='{DynamicResource OnAccent}' Background='{DynamicResource Accent}' Tag='{DynamicResource AccentHover}'/>
+          <Button x:Name='Undo' Content='{DynamicResource L.Undo}' Margin='12,0,0,0' Foreground='{DynamicResource Text}' Background='{DynamicResource Raised}' Tag='{DynamicResource Hover}'
+                  AutomationProperties.HelpText='{DynamicResource L.AskHelp}'/>
         </StackPanel>
       </StackPanel>
     </Grid>
