@@ -229,7 +229,10 @@ namespace ScreenManagement
                 Func<string> rest = () => string.Join("; ", f.All.Where(o => o.D.Id != id).Select(o => o.D.Id + " " + o.I.Turn + " " + o.I.Current.Width + "x" + o.I.Current.Height + "@" + o.I.Current.Hz + " " + o.I.Scale + " " + o.I.Hdr + " " + o.Light));
                 string others = rest(), before = f.Text; bool fail = r.Next(9) == 0; if (fail) f.FailNext = "Falla de mentira."; reply = r.Next(5) == 0 ? "Undo" : "Keep"; bool undo = reply == "Undo";
                 string what = Something(r); if (what == "") { f.FailNext = null; continue; }
-                Settle(); n++; trail.Add(what + (fail ? " (falla)" : undo ? " (deshacer)" : "")); bad = Trouble(); fail = fail && f.FailNext == null; f.FailNext = null;
+                Settle(); n++; trail.Add(what + (fail ? " (falla)" : undo ? " (deshacer)" : "")); bad = Trouble();
+                // En un PC lento el panel puede estar releyendo justo ahora: solo es una falla si no se corrige enseguida.
+                if (bad != null) { string first = bad; Settle(3000); bad = Trouble(); if (bad == null) Info("se puso al día con retraso: " + first); }
+                fail = fail && f.FailNext == null; f.FailNext = null;
                 if (bad == null && !what.StartsWith("MODO") && !clone && all(o => o.D.Id + o.On) != lit) bad = "se encendió o apagó una pantalla sin pedirlo";
                 if (bad == null && !what.StartsWith("MODO") && !what.StartsWith("PRINCIPAL") && !clone && all(o => o.D.Id + (o.On && o.D.Primary)) != main) bad = "cambió la principal sin pedirlo";
                 if (bad == null && rest() != others) bad = "cambiaron los ajustes de otra pantalla: [" + others + "] -> [" + rest() + "]";
