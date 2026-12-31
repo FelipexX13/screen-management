@@ -23,6 +23,7 @@ People who use it may not be technical: explain changes in plain words, in their
 | Detecting displays and changing the main one while playing | `src/Displays.cs` |
 | Rotation, resolution, refresh rate, extend and duplicate | `src/Monitors.cs` |
 | Text size, brightness and HDR | `src/Extras.cs` |
+| Dimming the taskbar, in its own process that starts with Windows | `src/Taskbar.cs` |
 | Where a display lands when dragged or rotated | `src/Layout.cs` |
 | The countdown that undoes a change | `src/Trial.cs` |
 | Startup, version and rescue if something fails | `src/Program.cs` |

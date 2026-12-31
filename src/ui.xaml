@@ -78,6 +78,19 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
 
+    <!-- Encender y apagar pantallas -->
+    <Style x:Key="Power" TargetType="Button" BasedOn="{StaticResource Quiet}">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="13,0"/>
+      <Setter Property="Margin" Value="4,3"/>
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
+        <DockPanel>
+          <TextBlock Text="&#xE7E8;" Style="{StaticResource Glyph}" FontSize="15" Margin="0,0,9,0"/>
+          <TextBlock Text="{Binding}" FontSize="15" TextTrimming="CharacterEllipsis" MaxWidth="180" VerticalAlignment="Center"/>
+        </DockPanel>
+      </DataTemplate></Setter.Value></Setter>
+    </Style>
+
     <Style x:Key="Link" TargetType="Button">
       <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -445,7 +458,6 @@
       <StackPanel Orientation="Horizontal" Height="28">
         <TextBlock x:Name="Meta" Foreground="{DynamicResource Soft}" FontSize="15" Margin="1,0,14,0" VerticalAlignment="Bottom"/>
         <Button x:Name="Remove" Style="{StaticResource Link}" Content="{DynamicResource L.Remove}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
-        <Button x:Name="TurnOff" Style="{StaticResource Link}" Content="{DynamicResource L.TurnOff}" ToolTip="{DynamicResource L.TurnOffTip}" FontSize="15" VerticalAlignment="Bottom" Margin="0,0,0,-3" Visibility="Collapsed"/>
       </StackPanel>
     </StackPanel>
     <StackPanel x:Name="Actions" Grid.Row="1">
@@ -461,22 +473,22 @@
         <StackPanel><TextBlock Text="{DynamicResource L.Only}"/><TextBlock Text="{DynamicResource L.OnlyTip}" Foreground="{DynamicResource Soft}" FontSize="12.5"/></StackPanel>
       </CheckBox>
       <StackPanel x:Name="PrimaryBox" Visibility="Collapsed">
-        <Button x:Name="MakePrimary" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="220">
+        <Button x:Name="MakePrimary" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="220" ToolTip="{DynamicResource L.PrimaryTip}">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="&#xE7F4;" Style="{StaticResource Glyph}" FontSize="17" Margin="0,0,13,0"/>
             <TextBlock Text="{DynamicResource L.MakePrimary}" FontSize="19" FontWeight="SemiBold"/>
           </StackPanel>
         </Button>
-        <StackPanel x:Name="IsPrimary" Orientation="Horizontal">
+        <StackPanel x:Name="IsPrimary" Orientation="Horizontal" Background="Transparent" ToolTip="{DynamicResource L.PrimaryTip}">
           <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Accent}" FontSize="17" Margin="1,0,12,0"/>
           <TextBlock Text="{DynamicResource L.IsPrimary}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </StackPanel>
-        <TextBlock Style="{StaticResource Tip}" FontSize="14" Margin="1,14,0,0" Text="{DynamicResource L.PrimaryTip}"/>
+        <Button x:Name="TurnOff" Style="{StaticResource Power}" HorizontalAlignment="Left" MinWidth="220" Height="38" Padding="21,0" Margin="0,10,0,0" Content="{DynamicResource L.TurnOff}" ToolTip="{DynamicResource L.TurnOffTip}" Visibility="Collapsed"/>
       </StackPanel>
     </StackPanel>
     </Grid>
     <Grid Grid.Column="2">
-      <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition/></Grid.RowDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <!-- Lo que no quepa a lo ancho no se muestra. -->
       <WrapPanel HorizontalAlignment="Center" Panel.ZIndex="1" ClipToBounds="True">
         <Border x:Name="Modes" Height="34" CornerRadius="9" Background="{DynamicResource Raised}" Padding="3" Visibility="Collapsed">
@@ -490,10 +502,14 @@
           </Grid>
         </Border>
         <TextBlock x:Name="Ask" Foreground="{DynamicResource Soft}" Height="34" Padding="0,9,0,0"/>
-        <Button x:Name="AllOn" Style="{StaticResource Link}" Content="{DynamicResource L.AllOn}" Height="34" Margin="16,0,0,0" Visibility="Collapsed"/>
         <Button x:Name="Which" Style="{StaticResource Link}" Height="34" Margin="16,0,0,0"/>
       </WrapPanel>
       <Grid x:Name="MapHost" Grid.Row="1" Margin="0,4,0,0"/>
+      <!-- Las apagadas no salen en el dibujo: aquí se encienden (ScreensPage.ShowOff) -->
+      <WrapPanel x:Name="OffRow" Grid.Row="2" HorizontalAlignment="Center" Visibility="Collapsed">
+        <TextBlock Text="{DynamicResource L.TurnOn}" Foreground="{DynamicResource Soft}" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <Button x:Name="AllOn" Style="{StaticResource Power}" Content="{DynamicResource L.AllOn}" ToolTip="{DynamicResource L.AllOnTip}" AutomationProperties.Name="{DynamicResource L.AllOnTip}"/>
+      </WrapPanel>
     </Grid>
   </Grid>
 
@@ -606,6 +622,7 @@
           <Slider x:Name="Light" Style="{StaticResource Level}" AutomationProperties.Name="{DynamicResource L.Light}"/>
         </DockPanel>
         <TextBlock x:Name="NoLight" Style="{StaticResource Tip}" Margin="1,2,0,0" Text="{DynamicResource L.NoLight}"/>
+        <CheckBox x:Name="Dim" Style="{StaticResource Switch}" Height="34" Margin="0,4,0,0" HorizontalAlignment="Left" Content="{DynamicResource L.Dim}" ToolTip="{DynamicResource L.DimTip}"/>
       </StackPanel>
 
       <StackPanel Grid.Row="2" Grid.Column="4">

@@ -290,7 +290,10 @@ namespace ScreenManagement
                                 what = "apagar " + id + (where[id].Location == Point.Empty ? ", que es la principal" : ""); error = f.Apply(PlanOf(Without(where, id), null, 0, null));
                                 if (error == null && Displays.GetAll().Any(d => d.Id == id)) error = "sigue encendida"; break;
                             case 8: var t = r.Next(4) == 0 ? Topology.Clone : Topology.Extend; what = "" + t; error = f.SetTopology(t, null); break;
-                            default: what = "solo " + id; error = f.SetTopology(Topology.Only, id); break;
+                            default:
+                                var off = f.Off; if (off.Count == 0 || r.Next(2) == 0) { what = "solo " + id; error = f.SetTopology(Topology.Only, id); break; }
+                                string dark = off[r.Next(off.Count)].Id; what = "encender " + dark; error = f.TurnOn(dark);
+                                if (error == null && (f.Off.Count != off.Count - 1 || f.Off.Any(d => d.Id == dark))) error = "no encendió solo esa"; break;
                         }
                     }
                     catch (Exception e) { what += " (excepción)"; error = e.ToString(); }
@@ -359,11 +362,20 @@ namespace ScreenManagement
                 }
                 Check("el brillo de " + d.Name + " no se movió", e.ReadBrightness(d.Id) == light);
             }
-            foreach (var t in new Dictionary<string, Func<string>> { { "ninguna pantalla", () => e.Apply(new List<ScreenPlan>()) }, { "lista nula", () => e.Apply(null) }, { "una que no existe", () => e.Apply(new List<ScreenPlan> { new ScreenPlan { Id = "no existe" } }) }, { "solo una que no existe", () => e.SetTopology(Topology.Only, "no existe") } })
+            foreach (var t in new Dictionary<string, Func<string>> { { "ninguna pantalla", () => e.Apply(new List<ScreenPlan>()) }, { "lista nula", () => e.Apply(null) }, { "una que no existe", () => e.Apply(new List<ScreenPlan> { new ScreenPlan { Id = "no existe" } }) }, { "solo una que no existe", () => e.SetTopology(Topology.Only, "no existe") }, { "encender una que no existe", () => e.TurnOn("no existe") } })
             {
                 string r = ask(t.Value); Check(t.Key + ": lo explica", r != "" && clear(r), r);
             }
             foreach (var t in new[] { Topology.Extend, Topology.Clone }) { string r = ask(() => e.SetTopology(t, null)); Check(t + " con " + e.Connected + " conectadas: no revienta y se entiende", r == "" && e.Connected > 1 || clear(r), r); }
+            Check("ninguna encendida sale como apagada", e.Off.All(o => list.All(d => d.Id != o.Id)), string.Join(", ", e.Off.Select(o => o.Name)));
+            // Como si solo estuvieran encendidas esas: Windows dice si aceptaría cada grupo.
+            var every = list.Concat(e.Off).ToList();
+            for (int mask = 1; mask < 1 << Math.Min(every.Count, 5); mask++)
+            {
+                var some = every.Where((d, i) => (mask >> i & 1) == 1).ToList(); Func<string, bool> want = id => some.Any(d => d.Id == id); var all = Setup.Everything();
+                Check("Windows acepta encender solo " + string.Join(" y ", some.Select(d => d.Name)), all.Lit(false, true, want).Paths.Length == some.Count && (all.Lit(false, true, want).Send(0) == 0 || all.Lit(false, false, want).Send(0) == 0));
+            }
+            foreach (var d in every) { string r = ask(() => e.TurnOn(d.Id)); Check("encender " + d.Name + (list.Contains(d) ? ", que ya lo está" : ", que está apagada"), r == "", r); }
             object now = e.Capture(); Check("anota cómo están", now != null); string back = ask(() => e.Restore(now)), kept = ask(() => e.Restore(null)), save = ask(() => e.Save());
             Check("volver, volver a lo guardado y guardar", back == "" && save == "" && (kept == "" || clear(kept)), back + " | " + kept + " | " + save);
             var many = new string[8]; System.Threading.Tasks.Parallel.For(0, 8, i => many[i] = ask(() => i % 2 == 0 ? e.SetTopology(Topology.Only, list[0].Id) : e.Restore(now))); Check("ocho pedidos a la vez no se pisan", many.All(x => x == ""), string.Join(" | ", many.Distinct()));

@@ -194,6 +194,11 @@ namespace ScreenManagement
             var A = new Rectangle(0, 0, 1920, 1080); var B = new Rectangle(1920, -200, 2560, 1440);
             Check("pantalla completa llena la nueva", Win.Place(A, A, B) == B);
             Check("ventana grande se ajusta", B.Contains(Win.Place(new Rectangle(10, 10, 1800, 1000), A, B)) && A.Contains(Win.Place(new Rectangle(2000, 0, 2500, 1300), B, A)));
+            var bar = new Rectangle(1920, 1192, 2560, 48); var away = new System.Drawing.Point(500, 500);
+            Check("la barra se atenúa solo en su pantalla", Taskbar.Dark(B, bar, away, true) && !Taskbar.Dark(A, bar, away, true));
+            Check("se aclara con el ratón encima, tapada por un juego o escondida",
+                !Taskbar.Dark(B, bar, new System.Drawing.Point(2000, 1200), true) && !Taskbar.Dark(B, bar, away, false) && !Taskbar.Dark(B, new Rectangle(1920, 1238, 2560, 48), away, true));
+            Check("reconoce el monitor aunque cambie de puerto", Taskbar.Model(@"\\?\DISPLAY#AUSAA1D#5&1&0&UID8450#{e6f}") == "AUSAA1D" && Taskbar.Model(@"\\?\DISPLAY#AUSAA1D#4&2&0&UID69#{e6f}") == "AUSAA1D");
             Check("lee rutas de Steam", Library.Vdf("\"path\"\t\t\"D:\\\\Steam Library\"", "path") == "D:\\Steam Library");
             Check("carpetas compartidas no cuentan", !Library.FolderIsSpecific(@"C:\Windows\System32") && !Library.FolderIsSpecific(@"D:\") && Library.FolderIsSpecific(@"D:\Juegos\Halo"));
 
@@ -753,8 +758,8 @@ namespace ScreenManagement
                 if (clip.Bounds.Width < e.RenderSize.Width - 1.5 || clip.Bounds.Height < e.RenderSize.Height - 1.5)
                     list.Add("bloque cortado " + (e.Name != "" ? e.Name : e.GetType().Name) + " (se ve " + (int)clip.Bounds.Width + "x" + (int)clip.Bounds.Height + " de " + (int)e.RenderSize.Width + "x" + (int)e.RenderSize.Height + ")");
             }
-            var names = new[] { "Heading", "Play", "Stop", "Note", "Only", "Remove", "MapHost", "Ask", "Which", "Tools", "Games", "Views", "Modes", "AllOn",
-                "MakePrimary", "IsPrimary", "TurnOff", "Turns", "Size", "SizeTip", "Rates", "Zoom", "NoZoom", "LightBox", "NoLight", "Hdr", "NoHdr" };
+            var names = new[] { "Heading", "Play", "Stop", "Note", "Only", "Remove", "MapHost", "Ask", "Which", "Tools", "Games", "Views", "Modes", "OffRow",
+                "MakePrimary", "IsPrimary", "TurnOff", "Turns", "Size", "SizeTip", "Rates", "Zoom", "NoZoom", "LightBox", "NoLight", "Dim", "Hdr", "NoHdr" };
             var view = w.Find<FrameworkElement>("Settings"); var port = view != null && view.IsVisible ? view.TransformToAncestor(root).TransformBounds(new Rect(view.RenderSize)) : Rect.Empty;
             var boxes = names.Select(n => new { Name = n, E = w.Find<FrameworkElement>(n) }).Where(x => x.E != null && x.E.IsVisible)
                 .Select(x => new { x.Name, x.E, R = x.E.TransformToAncestor(root).TransformBounds(new Rect(x.E.RenderSize)) })

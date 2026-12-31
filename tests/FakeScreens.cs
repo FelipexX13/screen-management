@@ -187,6 +187,7 @@ namespace ScreenManagement
 
         public override int Connected { get { lock (this) return All.Count; } }
         public override Topology Topology { get { lock (this) return Mode == Topology.Clone ? Mode : All.Count > 1 && All.Count(o => o.On) == 1 ? Topology.Only : Topology.Extend; } }
+        public override List<DisplayInfo> Off { get { lock (this) return Mode == Topology.Clone ? new List<DisplayInfo>() : All.Where(o => !o.On).Select(o => o.Copy().D).ToList(); } }
         public override ScreenInfo Read(string id) { if (ReadDelayMs > 0) Thread.Sleep(ReadDelayMs); return Blind.Contains(id) ? null : Look(id); }
         /// Lo mismo que Read, pero sin demoras: para que las pruebas comparen.
         public ScreenInfo Look(string id) { lock (this) { var o = Lit().FirstOrDefault(x => x.D.Id == id); return o == null ? null : o.Copy().I; } }
@@ -225,6 +226,14 @@ namespace ScreenManagement
                 else if (t == Topology.Clone) All[0].D.Bounds = new Rectangle(Point.Empty, All[0].D.Bounds.Size);
                 else { int x = 0; foreach (var o in All) { o.D.Bounds = new Rectangle(new Point(x, 0), o.D.Bounds.Size); x += o.D.Bounds.Width; } }
                 return null;
+            });
+        }
+        public override string TurnOn(string id)
+        {
+            return Do("encender " + id, delegate
+            {
+                var o = All.FirstOrDefault(x => x.D.Id == id); if (o == null) return Gone;
+                o.On = true; Mode = Topology.Extend; Tidy(); return null;
             });
         }
         public override string Save() { return Do("guardar", delegate { saved = Now2(); return null; }); }

@@ -37,9 +37,7 @@ namespace ScreenManagement
                     var bounds = BoundsOf(device, modes[p.srcMode], p.rotation);
                     // En modo "Duplicar" varios monitores comparten la misma imagen.
                     if (list.Any(d => d.Device == device || d.Bounds.Location == bounds.Location)) continue;
-                    uint tech = p.outputTech;
-                    var one = new DisplayInfo { Device = device, Bounds = bounds, Id = IdOf(p, out name) };
-                    one.Internal = tech == 0x80000000 || tech == 6 || tech == 11 || tech == 13;
+                    var one = new DisplayInfo { Device = device, Bounds = bounds, Id = IdOf(p, out name), Internal = Inside(p.outputTech) };
                     one.Name = name;
                     list.Add(one);
                 }
@@ -56,6 +54,22 @@ namespace ScreenManagement
                 else if (string.IsNullOrEmpty(list[i].Name)) list[i].Name = Lang.Display(i + 1);
             }
             return list;
+        }
+
+        static bool Inside(uint tech) { return tech == 0x80000000 || tech == 6 || tech == 11 || tech == 13; }
+
+        /// Los monitores enchufados que están apagados: solo se sabe cuáles son y cómo se llaman.
+        internal static List<DisplayInfo> Off()
+        {
+            var off = new List<DisplayInfo>(); PathInfo[] p; ModeInfo[] m;
+            if (Query(1, out p, out m) != 0) return off;
+            foreach (var g in p.Where(x => x.available != 0).GroupBy(x => x.tgtAdapter.high + ":" + x.tgtAdapter.low + ":" + x.tgtId))
+            {
+                if (g.Any(x => (x.flags & 1) != 0)) continue;
+                string name, id = IdOf(g.First(), out name);
+                if (id != null) off.Add(new DisplayInfo { Id = id, Name = Inside(g.First().outputTech) ? "Laptop" : name });
+            }
+            return off;
         }
 
         /// En `modes`, Windows da el ancho y el alto de la pantalla sin girar.
@@ -400,13 +414,14 @@ namespace ScreenManagement
         }
 
         /// A partir de todas las conexiones posibles, una por monitor enchufado: cada uno con su
-        /// imagen o todos con la misma. Con `keep`, las que ya van aparte no se tocan.
-        public Setup Lit(bool clone, bool keep)
+        /// imagen o todos con la misma. Con `keep`, las que ya van aparte no se tocan; con `want`, solo esos.
+        public Setup Lit(bool clone, bool keep, Func<string, bool> want = null)
         {
-            var next = Copy(); var chosen = new List<int>(); var used = new HashSet<string>();
+            var next = Copy(); var chosen = new List<int>(); var used = new HashSet<string>(); string name;
             Func<Displays.PathInfo, string> source = p => p.srcAdapter.high + ":" + p.srcAdapter.low + ":" + p.srcId;
             var monitors = Enumerable.Range(0, Paths.Length).Where(i => Paths[i].available != 0)
-                .GroupBy(i => new { Paths[i].tgtAdapter.low, Paths[i].tgtAdapter.high, Paths[i].tgtId }).ToList();
+                .GroupBy(i => new { Paths[i].tgtAdapter.low, Paths[i].tgtAdapter.high, Paths[i].tgtId })
+                .Where(g => want == null || want(Displays.IdOf(Paths[g.First()], out name))).ToList();
             // Primero las encendidas, y entre ellas la principal: así conservan su salida y tienen preferencia.
             foreach (var g in monitors.OrderBy(g => g.Min(i => (Paths[i].flags & 1) == 0 ? 2 : IsMain(i) ? 0 : 1)))
             {

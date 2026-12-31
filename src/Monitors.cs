@@ -45,6 +45,7 @@ namespace ScreenManagement
 
         public abstract int Connected { get; }       // monitores enchufados, también los apagados o duplicados
         public abstract Topology Topology { get; }
+        public abstract List<DisplayInfo> Off { get; } // enchufados y apagados; duplicando no cuenta ninguno
         public abstract ScreenInfo Read(string id);  // null si ya no está
 
         // Nada de esto queda guardado hasta llamar a Save: al reiniciar, Windows vuelve a lo anterior.
@@ -54,6 +55,8 @@ namespace ScreenManagement
         /// Extend enciende todas las conectadas; Only deja una sola (`only`), igual que Apply con una.
         /// Topology solo es Only si queda una encendida: con 2 de 3 sigue siendo Extend.
         public abstract string SetTopology(Topology t, string only);
+        /// Enciende solo esa; las demás siguen como están, también las apagadas.
+        public abstract string TurnOn(string id);
         public abstract string Save();
         public abstract object Capture();
         public abstract string Restore(object before);                // con null, lo último que quedó guardado
@@ -90,6 +93,11 @@ namespace ScreenManagement
                 if (Displays.Override == null) { var s = Setup.Active(); if (s != null && s.Paths.Length > images) return Topology.Clone; }
                 return images == 1 && Connected > 1 ? Topology.Only : Topology.Extend;
             }
+        }
+
+        public override List<DisplayInfo> Off
+        {
+            get { return Displays.Override != null || Topology == Topology.Clone ? new List<DisplayInfo>() : Displays.Off(); }
         }
 
         public override ScreenInfo Read(string id)
@@ -194,6 +202,22 @@ namespace ScreenManagement
                 if (t == Topology.Only) return Alone(only);
                 if (Connected < 2) return Lang.T("Only one display is connected.", "Solo hay una pantalla conectada.");
                 return Is(t) ? null : t == Topology.Clone ? Mirror() : LightAll();
+            });
+        }
+
+        public override string TurnOn(string id)
+        {
+            return Safely(delegate
+            {
+                var now = Setup.Active(); var all = Setup.Everything(); if (now == null || all == null) return Unread;
+                string name; var want = new HashSet<string>(now.Paths.Select(p => Displays.IdOf(p, out name))) { id };
+                if (!all.Paths.Any(p => p.available != 0 && Displays.IdOf(p, out name) == id)) return Lang.T("That display is no longer connected.", "Esa pantalla ya no está conectada.");
+                return Try(() => { var s = Setup.Active(); return s != null && s.Paths.Length == want.Count && s.Of(id).Count == 1; },
+                    Lang.T("Windows couldn't turn on that display. Check its power and its cable, or lower the resolution or refresh rate of another: the graphics card has a limit.", "Windows no pudo encender esa pantalla. Revisa que tenga corriente y el cable, o baja la resolución o los Hz de otra: la gráfica tiene un límite."),
+                    // Las mismas maneras que en LightAll.
+                    () => Noted(all.Lit(false, false, want.Contains).SendRemembered()),
+                    () => all.Lit(false, true, want.Contains).Send(0),
+                    () => all.Lit(false, false, want.Contains).Send(0));
             });
         }
 
@@ -316,7 +340,7 @@ namespace ScreenManagement
         {
             var all = Setup.Everything(); if (all == null) return Unread;
             int before = Displays.GetAll().Count;
-            string error = Try(Topology.Extend, Lang.T("Windows couldn't turn on all the displays at once. Check the cables, or lower the resolution or refresh rate of one: the graphics card has a limit.", "Windows no pudo encender todas las pantallas a la vez. Revisa los cables, o baja la resolución o los Hz de alguna: la gráfica tiene un límite."),
+            string error = Try(() => Is(Topology.Extend), Lang.T("Windows couldn't turn on all the displays at once. Check the cables, or lower the resolution or refresh rate of one: the graphics card has a limit.", "Windows no pudo encender todas las pantallas a la vez. Revisa los cables, o baja la resolución o los Hz de alguna: la gráfica tiene un límite."),
                 // Si alguna vez estuvieron todas encendidas, Windows recuerda cómo: vuelven a su sitio y con sus Hz.
                 () => Noted(all.Lit(false, false).SendRemembered()),
                 // Si no, las que ya van aparte se quedan igual y Windows ubica las otras.
@@ -330,7 +354,7 @@ namespace ScreenManagement
         string Mirror()
         {
             var all = Setup.Everything(); if (all == null) return Unread;
-            return Try(Topology.Clone, Lang.T("Windows can't duplicate these displays. It happens when they use different graphics cards or share no resolution. Use Extend.", "Windows no puede duplicar estas pantallas. Pasa cuando cada una va por una gráfica distinta o no tienen una resolución en común. Usa Extender."),
+            return Try(() => Is(Topology.Clone), Lang.T("Windows can't duplicate these displays. It happens when they use different graphics cards or share no resolution. Use Extend.", "Windows no puede duplicar estas pantallas. Pasa cuando cada una va por una gráfica distinta o no tienen una resolución en común. Usa Extender."),
                 () => all.Lit(true, false).Send(0),
                 () => Noted(Displays.Set(null, null, 0x2))); // Windows + P, Duplicar
         }
@@ -353,13 +377,13 @@ namespace ScreenManagement
         }
 
         /// Va probando maneras hasta que las pantallas quedan de verdad como se pidió.
-        static string Try(Topology t, string failed, params Func<int>[] ways)
+        static string Try(Func<bool> done, string failed, params Func<int>[] ways)
         {
             foreach (var way in ways)
             {
                 int r = way();
                 if (r == 5) return Explain(r);
-                if (r == 0 && Settled(() => Is(t) ? null : failed) == null) return null;
+                if (r == 0 && Settled(() => done() ? null : failed) == null) return null;
             }
             return failed;
         }

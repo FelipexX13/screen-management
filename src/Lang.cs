@@ -36,7 +36,7 @@ namespace ScreenManagement
             { "Language", "Language", "Idioma" },
             // Top left
             { "Remove", "Remove from list", "Quitar de la lista" },
-            { "TurnOff", "Turn off", "Apagar" },
+            { "TurnOff", "Turn off this display", "Apagar esta pantalla" },
             { "TurnOffTip", "Windows stops using it until you turn it back on", "Windows deja de usarla hasta que la enciendas otra vez" },
             { "Note", "When you close it, everything goes back to how it was.", "Al cerrarlo, todo vuelve a como estaba." },
             { "Only", "Only move the window", "Solo mover la ventana" },
@@ -51,7 +51,9 @@ namespace ScreenManagement
             { "CloneTip", "They all show the same thing", "Todas muestran lo mismo" },
             { "Alone", "Only this one", "Solo esta" },
             { "AloneTip", "Keeps the selected one on and turns off the rest", "Deja encendida la elegida y apaga las demás" },
-            { "AllOn", "Turn all on", "Encender todas" },
+            { "TurnOn", "Turn on", "Encender" },
+            { "AllOn", "All", "Todas" },
+            { "AllOnTip", "Turn on every connected display", "Enciende todas las pantallas conectadas" },
             // Library
             { "Search", "Search games", "Buscar juego" },
             { "Clear", "Clear search", "Borrar búsqueda" },
@@ -72,6 +74,8 @@ namespace ScreenManagement
             { "NoZoom", "Windows doesn't allow changing it on this display.", "Windows no deja cambiarlo en esta pantalla." },
             { "Light", "Brightness", "Brillo" },
             { "NoLight", "This monitor can't be adjusted from the PC. Use its buttons.", "Este monitor no deja cambiarlo desde el PC. Usa sus botones." },
+            { "Dim", "Dim the taskbar", "Atenuar la barra de tareas" },
+            { "DimTip", "Protects OLED displays, where the taskbar can leave a mark. It brightens when you point at it.", "Cuida las pantallas OLED, donde la barra puede dejar marca. Se aclara al pasar el ratón." },
             { "NoHdr", "This display doesn't have it.", "Esta pantalla no lo tiene." },
             { "More", "Night light and more in Windows", "Luz nocturna y más en Windows" },
             { "CloseToast", "Dismiss message", "Cerrar aviso" },

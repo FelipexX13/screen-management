@@ -24,7 +24,7 @@ namespace ScreenManagement
     {
         readonly MainWindow window; readonly ScreenMap map;
         readonly ComboBox size, zoom; readonly Panel rates; readonly List<RadioButton> turns;
-        readonly CheckBox hdr; readonly Slider light;
+        readonly CheckBox hdr, dim; readonly Slider light;
         readonly Dictionary<string, int> levels = new Dictionary<string, int>(); // brillo ya leído de cada una
         ScreenInfo info; bool filling; int reading;
         internal static int LightRetry = 1000; int lightTurn;
@@ -36,12 +36,13 @@ namespace ScreenManagement
         {
             window = w; map = m;
             size = w.Find<ComboBox>("Size"); zoom = w.Find<ComboBox>("Zoom"); rates = w.Find<WrapPanel>("Rates");
-            hdr = w.Find<CheckBox>("Hdr"); light = w.Find<Slider>("Light");
+            hdr = w.Find<CheckBox>("Hdr"); dim = w.Find<CheckBox>("Dim"); light = w.Find<Slider>("Light");
             turns = w.Find<UniformGrid>("Turns").Children.OfType<RadioButton>().ToList();
 
             foreach (var t in turns) { int degrees = int.Parse((string)t.Tag); t.Click += delegate { Turn(degrees); }; }
             OnChoice(size, v => SetSize((ScreenMode)v)); OnChoice(zoom, v => SetZoom((int)v));
             hdr.Click += delegate { var i = info; bool on = hdr.IsChecked == true; if (i != null) Change(i.Id, false, () => ScreenEngine.Now.SetHdr(i.Id, on)); };
+            dim.Click += delegate { if (info != null) w.Dim(info.Id, dim.IsChecked == true); };
             light.ValueChanged += delegate { if (!filling) SetLight((int)Math.Round(light.Value)); };
             w.Find<Button>("MakePrimary").Click += delegate { Move(Layout.Primary(Where(), map.SelectedId)); };
             w.Find<Button>("TurnOff").Click += delegate { TurnOff(); };
@@ -125,6 +126,7 @@ namespace ScreenManagement
             window.Find<RadioButton>("ModeClone").IsChecked = t == Topology.Clone;
             window.Find<RadioButton>("ModeOnly").IsChecked = t == Topology.Only;
             window.Find<ScrollViewer>("Settings").IsEnabled = i != null && !Busy;
+            dim.IsChecked = window.Dims(d.Id);
             if (i == null)
             {
                 // Que no queden a la vista los datos de la anterior.
@@ -235,6 +237,22 @@ namespace ScreenManagement
         internal void Extend()
         {
             Change(map.SelectedId, false, () => ScreenEngine.Now.SetTopology(Topology.Extend, null) ?? ScreenEngine.Now.Save());
+        }
+
+        /// Un botón por cada pantalla apagada, debajo del dibujo.
+        internal void ShowOff(List<DisplayInfo> off)
+        {
+            var row = window.Find<WrapPanel>("OffRow").Children; var all = window.Find<Button>("AllOn");
+            row.RemoveRange(1, row.Count - 2); // quedan la palabra "Encender" y el botón de todas
+            foreach (var d in off)
+            {
+                string id = d.Id, name = d.Name == "" ? Lang.T("Unnamed monitor", "Monitor sin nombre") : d.Name;
+                var b = new Button { Style = (Style)window.Root.FindResource("Power"), Content = name, ToolTip = Lang.T("Turn on ", "Encender ") + name };
+                System.Windows.Automation.AutomationProperties.SetName(b, (string)b.ToolTip);
+                b.Click += delegate { Change(map.SelectedId, false, () => ScreenEngine.Now.TurnOn(id) ?? ScreenEngine.Now.Save()); };
+                row.Insert(row.Count - 1, b);
+            }
+            MainWindow.Seen(all, off.Count > 1);
         }
 
         void SetMode(Topology t)

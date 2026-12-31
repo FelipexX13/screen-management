@@ -57,7 +57,8 @@ You need Windows 10 or 11.
 In **Displays**, click one and you can:
 
 - Change its orientation, resolution, refresh rate, text and window size, brightness and HDR.
-- **Make it main**, or **turn it off** if you don't use it. **Turn all on** brings back the ones that are off.
+- **Dim the taskbar** on an OLED display, where it can leave a mark. It brightens when you point at it, and hides nothing in full screen.
+- **Make it main**, or **turn it off** if you don't use it. The ones that are off wait under the drawing: turn on just one, or all of them.
 - Drag it in the drawing, or move it with `Shift` and the arrows, to match your desk.
 - Choose how they work together: **Extend**, **Duplicate** or **Only this one**.
 
@@ -108,7 +109,9 @@ No. The refresh rate (Hz) is how many images per second the display shows: the m
 
 It saves your settings and the games you added by hand in `%APPDATA%\ScreenManagement`. It sends nothing anywhere.
 
-To remove it, delete the `.exe` and that folder. Changes you made in **Displays** stay, because they are Windows settings.
+With **Dim the taskbar** on, a small part of the app stays running and starts with Windows.
+
+To remove it, turn that off if you used it, then delete the `.exe` and that folder. Changes you made in **Displays** stay, because they are Windows settings.
 </details>
 
 ## How it works

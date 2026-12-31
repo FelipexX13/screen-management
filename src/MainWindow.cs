@@ -46,7 +46,7 @@ namespace ScreenManagement
         string shownGame, shownArt;
         bool scanned, filling, covers, hotkey, extend;
         bool screens; // la vista: false es Jugar, true es Pantallas
-        int connected; Topology topology;
+        int connected, off;
         Dictionary<string, BitmapSource> wallpapers = new Dictionary<string, BitmapSource>();
         IntPtr hwnd;
         readonly DispatcherTimer toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(7) };
@@ -89,6 +89,7 @@ namespace ScreenManagement
                     if (!Session.RestorePending()) problem = Lang.T("The last game left your main display changed and I couldn't restore it. Change it in Settings > System > Display.", "La última partida dejó cambiada la pantalla principal y no pude devolverla. Cámbiala en Configuración > Pantalla.");
                 }
                 catch (Exception e) { problem = e.Message; }
+                if (config.Dimmed.Count > 0) problem = problem ?? Taskbar.Sync(true); // por si el .exe cambió de carpeta o de versión
                 if (problem != null) Toast(problem, true);
                 RefreshDisplays(); UpdatePlay(); SmoothScroll(); LoadLibrary();
             };
@@ -248,7 +249,7 @@ namespace ScreenManagement
             ask.Text = screens ? Lang.T("Only one display is connected", "Solo veo una pantalla conectada") : n > 1 ? Lang.T("Click the display you want to play on", "Haz clic en la pantalla donde quieres jugar")
                 : extend ? Lang.T("Another display is connected but not in use", "Hay otra pantalla conectada sin usar") : Lang.T("Only one display found. Connect another to choose where to play", "Solo veo una pantalla. Conecta otra para elegir dónde jugar");
             Seen(ask, !modes && !busy); Seen(Find<Border>("Modes"), modes);
-            Seen(Find<Button>("AllOn"), modes && topology == Topology.Extend && n < connected);
+            Seen(Find<WrapPanel>("OffRow"), modes && off > 0);
             which.Content = extend && !screens ? Lang.T("Extend displays", "Extender pantallas") : Lang.T("Which is which?", "¿Cuál es cuál?");
             Seen(which, !busy && (n > 1 || (extend && !screens)));
         }
@@ -513,7 +514,8 @@ namespace ScreenManagement
         internal void RefreshDisplays()
         {
             var list = Displays.GetAll(); map.SetDisplays(list);
-            connected = ScreenEngine.Now.Connected; topology = ScreenEngine.Now.Topology;
+            connected = ScreenEngine.Now.Connected;
+            var dark = ScreenEngine.Now.Off; off = dark.Count; page.ShowOff(dark);
             extend = list.Count == 1 && Displays.CanExtend();
             if (screens && list.Count > 0)
             {
@@ -547,6 +549,14 @@ namespace ScreenManagement
             return p;
         }
 
+        internal bool Dims(string id) { return config.Dimmed.Contains(Taskbar.Model(id)); }
+        /// Atenúa o no la barra de tareas de una pantalla (Taskbar.cs).
+        internal void Dim(string id, bool on)
+        {
+            string model = Taskbar.Model(id); config.Dimmed.Remove(model); if (on) config.Dimmed.Add(model);
+            Save(); string problem = Taskbar.Sync(config.Dimmed.Count > 0); if (problem != null) Toast(problem, true);
+        }
+
         void Save()
         {
             try { config.Save(); } catch (Exception e) { Toast(Lang.T("Couldn't save your settings: ", "No pude guardar tus ajustes: ") + e.Message, true); }
@@ -565,7 +575,7 @@ namespace ScreenManagement
             Seen(play, idle); Seen(only, idle); Seen(stop, busy); Seen(Find<TextBlock>("Note"), busy && only.IsChecked != true);
             stop.Content = stage == Stage.Playing ? Lang.T("Finish", "Terminar") : Lang.T("Cancel", "Cancelar"); stop.IsEnabled = true;
             Seen(Find<Button>("Remove"), idle && t != null && t.Game.Source == "Manual");
-            Seen(Find<StackPanel>("PrimaryBox"), screens); if (!screens) Seen(Find<Button>("TurnOff"), false);
+            Seen(Find<StackPanel>("PrimaryBox"), screens);
             Find<StackPanel>("Views").IsEnabled = Find<Border>("Langs").IsEnabled = !busy;
             if (!screens) meta.Text = stage == Stage.Opening ? Lang.T("Opening on ", "Abriendo en ") + where + "\u2026" : stage == Stage.Playing ? Lang.T("Playing on ", "En juego en ") + where : About(t);
             var tools = Find<DockPanel>("Tools");

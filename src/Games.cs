@@ -43,6 +43,7 @@ namespace ScreenManagement
         public List<Game> Manual { get; set; }
         public Dictionary<string, GamePrefs> Prefs { get; set; }
         public string LastDisplay { get; set; }
+        public List<string> Dimmed { get; set; } // modelos de monitor con la barra de tareas atenuada
         public string Language { get; set; } // "en" o "es"; vacío, el de Windows
         public bool ByName { get; set; }
         public double Width { get; set; }
@@ -73,6 +74,7 @@ namespace ScreenManagement
             if (c == null) c = new Config();
             if (c.Manual == null) c.Manual = new List<Game>();
             if (c.Prefs == null) c.Prefs = new Dictionary<string, GamePrefs>();
+            if (c.Dimmed == null) c.Dimmed = new List<string>();
             return c;
         }
 

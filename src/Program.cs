@@ -8,7 +8,7 @@ using System.Windows;
 
 [assembly: AssemblyTitle("Screen Management")]
 [assembly: AssemblyProduct("Screen Management")]
-[assembly: AssemblyVersion("2.1.1.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 // Sin esto, WPF usa el modo antiguo y se ve borroso en pantallas con distinta escala.
 [assembly: TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
@@ -19,8 +19,9 @@ namespace ScreenManagement
         public static int ShowMessage;
 
         [STAThread]
-        static void Main()
+        static void Main(string[] a)
         {
+            if (a.Length > 0 && a[0] == Taskbar.Arg) { Taskbar.Run(); return; }
             ShowMessage = RegisterWindowMessageW("ScreenManagement.Mostrar");
             bool first;
             using (new Mutex(true, "ScreenManagement.Unica", out first))

@@ -43,6 +43,7 @@ goto end
 :open
 echo.
 echo Cannot replace ScreenManagement.exe. If the app is open, close it and try again.
+echo If a display has "Dim the taskbar" on, turn it off first.
 set "R=2"
 goto end
 

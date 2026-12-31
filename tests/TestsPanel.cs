@@ -58,6 +58,9 @@ namespace ScreenManagement
 
         static T F<T>(string n) where T : class { return m.Find<T>(n); }
         static bool Vis(string n) { var e = F<UIElement>(n); return e != null && e.Visibility == Visibility.Visible; }
+        /// Los botones de encender que están a la vista; el de todas va al final.
+        static List<Button> DarkButtons() { return !Vis("OffRow") ? new List<Button>() : F<WrapPanel>("OffRow").Children.OfType<Button>().Where(b => b.Visibility == Visibility.Visible).ToList(); }
+        static string Dark() { return string.Join(", ", DarkButtons().Select(b => b.Content)); }
         static List<RadioButton> TurnButtons() { return F<UniformGrid>("Turns").Children.OfType<RadioButton>().ToList(); }
         static List<RadioButton> RateButtons() { return F<WrapPanel>("Rates").Children.OfType<RadioButton>().ToList(); }
         static string Chosen(string box) { var c = F<ComboBox>(box).SelectedItem as Choice; return c == null ? "nada" : c.Text; }
@@ -118,10 +121,13 @@ namespace ScreenManagement
             eq("Hz", string.Join("+", RateButtons().Where(b => b.IsChecked == true).Select(b => b.Content)), c.Hz);
             eq("se puede cambiar la escala", Vis("Zoom"), i.Scales.Count > 1); if (i.Scales.Count > 1) eq("escala", Chosen("Zoom"), i.Scale + " %");
             eq("tiene HDR", Vis("Hdr"), i.CanHdr); if (i.CanHdr) eq("HDR", F<CheckBox>("Hdr").IsChecked, i.Hdr);
+            eq("barra atenuada", F<CheckBox>("Dim").IsChecked, m.Dims(id));
             int light = f.All.First(x => x.D.Id == id).Light; eq("tiene brillo", Vis("LightBox"), light >= 0);
             if (light >= 0) { eq("brillo", F<TextBlock>("LightText").Text, light); eq("barra de brillo", Math.Round(F<Slider>("Light").Value), light); eq("barra de brillo activa", F<DockPanel>("LightBox").IsEnabled, true); }
             eq("es principal", Vis("IsPrimary"), d.Primary); eq("ofrece hacerla principal", Vis("MakePrimary"), !d.Primary); eq("ofrece apagar", Vis("TurnOff"), list.Count > 1);
             if (f.Connected > 1) eq("modo", string.Join("+", new[] { "Extend", "Clone", "Only" }.Where(n => F<RadioButton>("Mode" + n).IsChecked == true)), f.Topology);
+            var off = f.Off.Select(x => x.Name).ToList(); if (off.Count > 1) off.Add("Todas");
+            eq("ofrece encender", Dark(), string.Join(", ", off));
             return o.Count == 0 ? null : string.Join("; ", o);
         }
         /// Null si todo está sano: reparto válido, planes que Windows aceptaría, panel al día y guardado lo aceptado.
@@ -155,13 +161,24 @@ namespace ScreenManagement
             s = Do(() => Pickup("Zoom", "150 %")); Is("escala", s, "escala " + id + " 150"); Sane("al cambiar la escala");
             s = Do(() => { F<Slider>("Light").Value = 30; F<Slider>("Light").Value = 31; F<Slider>("Light").Value = 80; }); Is("brillo: llega el último", s.EndsWith("brillo " + id + " 80"), true); Is("brillo sin repetir de más", f.Log.Count <= 2, true);
             Is("texto del brillo", F<TextBlock>("LightText").Text, "80"); Sane("al cambiar el brillo");
+            Tap(F<CheckBox>("Dim")); Is("barra atenuada, y guardado", string.Join(",", Config.Load().Dimmed), id);
+            if (n > 1) { m.Pick("a"); Settle(); Is("la barra de la otra sigue igual", F<CheckBox>("Dim").IsChecked, false); m.Pick(id); Settle(); }
+            Is("se acuerda de cuál", F<CheckBox>("Dim").IsChecked, true); Tap(F<CheckBox>("Dim")); Is("barra normal otra vez", Config.Load().Dimmed.Count, 0);
             if (n > 1)
             {
                 s = Do(() => Tap(F<CheckBox>("Hdr"))); Is("hdr", s, "hdr b True"); Is("texto hdr", F<CheckBox>("Hdr").Content, "Encendido");
                 s = Do(() => Tap(F<Button>("MakePrimary"))); Is("principal se guarda", s.EndsWith("guardar"), true); Is("LG en 0,0", f.All[1].D.Bounds.Location.IsEmpty, true); Is("ya es principal", Vis("IsPrimary") && !Vis("MakePrimary"), true); Sane("al hacerla principal");
                 f.FailNext = "Windows dijo que no."; s = Do(() => { m.Pick("a"); Settle(); Tap(F<Button>("MakePrimary")); }); Is("error a la vista", ToastSays(), "Windows dijo que no."); Is("nada guardado con error", s.Contains("guardar"), false); Is("sigue la LG", f.All[1].D.Bounds.Location.IsEmpty, true);
                 m.Pick("b"); Settle(); s = Do(() => Tap(F<Button>("TurnOff"))); Is("apagada", f.All[1].On, false); Is("una principal", f.All.Count(o => o.On && o.D.Bounds.Location.IsEmpty), 1); Is("título cambia", F<TextBlock>("GameTitle").Text != "LG ULTRAGEAR", true); Sane("al apagar la principal");
-                Is("encender todas", Vis("AllOn"), n == 3); Do(() => Tap(n == 3 ? (ButtonBase)F<Button>("AllOn") : F<RadioButton>("ModeExtend"))); Is("todas encendidas", f.All.All(o => o.On), true); Is("extender guardado", f.Log.Last(), "guardar"); Sane("al encender todas");
+                Is("con una apagada, solo ofrece esa", Dark(), "LG ULTRAGEAR"); s = Do(() => Tap(DarkButtons()[0])); Is("encenderla queda guardado", s, "encender b | guardar"); Is("todas encendidas", f.All.All(o => o.On), true); Is("ya no ofrece encender", Dark(), ""); Sane("al encenderla");
+                if (n == 3)
+                {
+                    m.Pick("a"); Settle(); Do(() => Tap(F<RadioButton>("ModeOnly"))); Is("con dos apagadas ofrece cada una y todas", Dark(), "LG ULTRAGEAR, Samsung, Todas");
+                    Do(() => Tap(DarkButtons()[1])); Is("enciende solo esa", string.Join(",", f.All.Where(o => o.On).Select(o => o.D.Id)), "a,c"); Is("dos de tres es extender", F<RadioButton>("ModeExtend").IsChecked, true); Sane("con dos de tres");
+                    Do(() => Tap(F<RadioButton>("ModeOnly"))); f.FailNext = "Windows dijo que no."; s = Do(() => Tap(DarkButtons()[0])); Is("si falla lo dice", ToastSays(), "Windows dijo que no."); Is("y no guarda nada", s.Contains("guardar"), false); Sane("tras fallar al encender");
+                    Do(() => Tap(F<Button>("AllOn"))); Is("encender todas", f.All.All(o => o.On), true); Is("extender guardado", f.Log.Last(), "guardar"); Sane("al encender todas");
+                    m.Pick("b"); Settle();
+                }
                 m.Pick("b"); Settle(); s = Do(() => Tap(F<RadioButton>("ModeOnly"))); Is("solo esta", f.All.Count(o => o.On), 1); Is("la LG", f.All[1].On, true); Sane("con solo una"); Do(() => Tap(F<RadioButton>("ModeExtend")));
                 s = Do(() => Tap(F<RadioButton>("ModeClone"))); Is("duplicar", f.Topology, Topology.Clone); Is("duplicar marcado", F<RadioButton>("ModeClone").IsChecked, true); Sane("duplicadas");
                 Do(() => Pickup("Size", "1280 × 720")); Is("duplicadas: cambiar la resolución no apaga la otra ni las separa", f.Topology + ", encendidas " + f.All.Count(o => o.On), "Clone, encendidas " + n);
@@ -212,7 +229,7 @@ namespace ScreenManagement
                 case 9: if (!Vis("Hdr")) break; Tap(F<CheckBox>("Hdr")); return "HDR de " + id;
                 case 10: if (!Vis("MakePrimary")) break; Tap(F<Button>("MakePrimary")); return "PRINCIPAL " + id;
                 case 11: if (!Vis("TurnOff")) break; Tap(F<Button>("TurnOff")); return "MODO apagar " + id;
-                case 12: if (!Vis("Modes")) break; text = new[] { "ModeExtend", "ModeExtend", "ModeClone", "ModeOnly" }[r.Next(4)]; if (Vis("AllOn") && r.Next(2) == 0) { Tap(F<Button>("AllOn")); return "MODO encender todas"; } Tap(F<RadioButton>(text)); return "MODO " + text;
+                case 12: if (!Vis("Modes")) break; text = new[] { "ModeExtend", "ModeExtend", "ModeClone", "ModeOnly" }[r.Next(4)]; var off = DarkButtons(); if (off.Count > 0 && r.Next(2) == 0) { var one = off[r.Next(off.Count)]; Tap(one); return "MODO encender " + one.Content; } Tap(F<RadioButton>(text)); return "MODO " + text;
                 case 13: if (on.Count < 2) break; var k = new[] { Key.Left, Key.Right, Key.Up, Key.Down }[r.Next(4)]; Press(m, k, false, true, Descendants<RadioButton>(m.Map).First(q => q.IsChecked == true)); return "Mayús + " + k + " con " + id;
                 case 14: int x = r.Next(-5000, 8000), y = r.Next(-4000, 4000); Drag(id, x, y); return "arrastrar " + id + " a " + x + "," + y;
                 default: m.SetView(false); Pump(20); m.SetView(true); return "ir a Jugar y volver";
@@ -482,6 +499,15 @@ namespace ScreenManagement
             var tight = Problems(m).Where(p => !p.StartsWith("casi no se ve")).Where(p => normal || !Descendants<TextBlock>(m.Map).Any(t => p.StartsWith("texto cortado \"" + t.Text + "\""))).ToList(); Check("a 880x600 con la pregunta abierta nada se corta", tight.Count == 0, string.Join(" | ", tight.Take(6)));
             Save(m.Root, 96, Path.Combine(dir, "panel-" + scene + "-pregunta.png")); Answer("Undo")(); Settle(); reply = "Keep";
             foreach (var d in Displays.GetAll()) { m.Pick(d.Id); Settle(); Do(() => Tap(TurnButtons()[1])); Sane("al girar " + d.Name); Do(() => Tap(TurnButtons()[0])); }
+            // Con las demás apagadas: los botones de encender tienen que caber debajo del dibujo.
+            if (f.Connected < 2) return;
+            Do(() => Tap(F<RadioButton>("ModeOnly"))); Is("ofrece encender las " + f.Off.Count + " apagadas", DarkButtons().Count, f.Off.Count + (f.Off.Count > 1 ? 1 : 0));
+            foreach (var z in new[] { new Size(880, 600), new Size(1200, 760) })
+            {
+                m.Width = z.Width; m.Height = z.Height; Pump(500);
+                var bad = Problems(m).Where(p => normal || !p.StartsWith("texto cortado")).ToList(); Check("a " + z.Width + "x" + z.Height + " con las demás apagadas todo cabe", bad.Count == 0, string.Join(" | ", bad.Take(6)));
+                Save(m.Root, 96, Path.Combine(dir, "panel-" + scene + "-apagadas-" + (int)z.Width + ".png"));
+            }
         }
 
         /// Une las fotos en hojas para mirarlas de un vistazo.

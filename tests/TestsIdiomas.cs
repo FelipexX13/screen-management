@@ -84,7 +84,8 @@ namespace ScreenManagement
             m.Pick("b"); Settle(); reply = null; Trial.Seconds = 8; Tap(TurnButtons()[1]); Until(() => Trial.Asking != null, 3000); Pump(300);
             var asks = Descendants<TextBlock>((DependencyObject)Trial.Asking.Content).Select(t => t.Text).ToList();
             Check("la pregunta también sale en inglés", asks.Contains("Does it look right?") && asks.Contains("Keep") && asks.Contains("Undo") && !asks.Any(s => spanish.IsMatch(s)), string.Join(" | ", asks));
-            look("con la pregunta"); Tap(Option("Undo")); reply = "Keep"; Settle(); look("tras deshacer"); m = null;
+            look("con la pregunta"); Tap(Option("Undo")); reply = "Keep"; Settle(); look("tras deshacer");
+            Do(() => Tap(F<RadioButton>("ModeOnly"))); w.Width = 880; w.Height = 600; Pump(400); look("con dos apagadas"); Is("encender, en inglés", Dark(), "Laptop, Samsung, All"); m = null;
             Check("en inglés no queda nada en español", left.Count == 0, string.Join(" | ", left.Distinct().Take(20)));
             Check("en inglés nada se corta ni se monta", bad.Count == 0, string.Join(" | ", bad.Distinct().Take(20)));
         }
